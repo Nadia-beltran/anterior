@@ -59,7 +59,7 @@ turnos-odontologia/
 │       │   ├── appointments/
 │       │   ├── public-booking/
 │       │   ├── clinical/
-│       │   └── admin/
+│       │   └── admin/          # gestión del consultorio (odontólogo/dueño)
 │       ├── shared/                     # api client, formatters, guards
 │       └── main.ts
 ├── docs/discovery/

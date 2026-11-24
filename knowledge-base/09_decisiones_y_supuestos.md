@@ -92,7 +92,7 @@
 **Cómo validar:** medir la proporción de turnos con email válido en el piloto.
 
 ### SU-05 — El staff usa email y contraseña
-**Supuesto:** no hace falta SSO ni login social para recepción, odontólogos y administrador.
+**Supuesto:** no hace falta SSO ni login social para recepción y odontólogos (dueños).
 **Origen:** simplicidad del MVP.
 **Riesgo si es falso:** habría que sumar un proveedor de identidad.
 **Cómo validar:** confirmar con el consultorio antes de Apply.

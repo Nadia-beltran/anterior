@@ -14,8 +14,7 @@ El producto nace de un Discovery de mercado sobre 28 sistemas (ver `docs/discove
 |---|---|---|
 | Paciente | Reservar un turno sin llamar | Ver disponibilidad real, reprogramar o cancelar, recibir confirmación |
 | Recepción / secretaria | Coordinar la agenda del día sin errores | Mover turnos sin dejar huecos, registrar señas, ver llegadas |
-| Odontólogo | Atender con contexto | Ver su agenda y la ficha/odontograma del paciente |
-| Administrador | Configurar el consultorio | Definir profesionales, sillones, prestaciones y duraciones; ver reportes básicos |
+| Odontólogo (dueño) | Atender con contexto y configurar el consultorio | Ver su agenda y la ficha/odontograma del paciente; definir profesionales, sillones, prestaciones y duraciones; ver reportes básicos |
 
 ## Alcance v0.1 (MVP)
 
@@ -25,15 +24,15 @@ El producto nace de un Discovery de mercado sobre 28 sistemas (ver `docs/discove
 - Prevención de solapamiento por profesional **y** por sillón.
 - Reprogramación y cancelación con liberación atómica del horario anterior.
 - Antelación mínima de cancelación configurable (24 h por defecto).
-- Recordatorios por email transaccional.
-- Ficha clínica con odontograma básico.
-- Registro manual de seña en recepción.
-- Roles y permisos: paciente (sin cuenta), recepción, odontólogo, administrador.
 - Auditoría de cambios de turno.
-- Puerto de mensajería desacoplado (email activo, WhatsApp simulado).
+- Roles y permisos: paciente (sin cuenta), recepción, odontólogo (dueño del consultorio).
 
 ## Fuera de alcance (explícito)
 
+- Recordatorios por email transaccional y puerto de mensajería desacoplado (post-MVP).
+- Ficha clínica con odontograma básico (post-MVP).
+- Registro manual de seña en recepción (post-MVP).
+- Reportes de ocupación (post-MVP).
 - Cobro online de seña con pasarela (Mercado Pago u otra).
 - WhatsApp Business API real.
 - Facturación electrónica ARCA y liquidación de obras sociales/prepagas.

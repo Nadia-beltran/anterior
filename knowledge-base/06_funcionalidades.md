@@ -18,7 +18,7 @@ Organizadas por épica y por historia de usuario. Cada historia referencia sus r
 **Reglas relacionadas:** RN-AG-01, RN-AG-02, RN-AG-12
 
 ### US-002 — Configurar profesionales, sillones y prestaciones
-**Como** administrador
+**Como** odontólogo (dueño del consultorio)
 **Quiero** dar de alta profesionales, sillones y prestaciones con su duración
 **Para** que la agenda refleje los recursos reales del consultorio
 
@@ -31,7 +31,7 @@ Organizadas por épica y por historia de usuario. Cada historia referencia sus r
 **Reglas relacionadas:** RN-AG-04, RN-AG-05
 
 ### US-003 — Bloquear horarios por ausencia o feriado
-**Como** administrador
+**Como** odontólogo (dueño del consultorio)
 **Quiero** bloquear rangos de la agenda por profesional o por consultorio
 **Para** que no se reserven turnos en días no laborables
 
@@ -127,7 +127,7 @@ Organizadas por épica y por historia de usuario. Cada historia referencia sus r
 ## Épica 4: Recordatorios
 
 ### US-010 — Enviar recordatorios por email
-**Como** administrador
+**Como** odontólogo (dueño del consultorio)
 **Quiero** que el sistema envíe un recordatorio por email antes del turno
 **Para** reducir ausencias
 
@@ -180,22 +180,22 @@ Organizadas por épica y por historia de usuario. Cada historia referencia sus r
 
 **Reglas relacionadas:** RN-CO-01, RN-CO-02, RN-CO-03
 
-## Épica 7: Administración y auditoría
+## Épica 7: Configuración y auditoría (odontólogo/dueño)
 
 ### US-014 — Consultar la auditoría de turnos
-**Como** administrador
+**Como** odontólogo (dueño del consultorio)
 **Quiero** ver quién creó, movió o canceló cada turno
 **Para** resolver reclamos con evidencia
 
 **Criterios de aceptación:**
 - [ ] CA-1: se puede filtrar por entidad y rango de fechas.
 - [ ] CA-2: cada evento guarda actor, acción, antes y después.
-- [ ] CA-3: solo el administrador accede.
+- [ ] CA-3: solo el odontólogo (dueño) accede.
 
 **Reglas relacionadas:** RN-TU-05, RN-AU-02
 
 ### US-015 — Ver ocupación por profesional y sillón
-**Como** administrador
+**Como** odontólogo (dueño del consultorio)
 **Quiero** ver la ocupación de la agenda en un rango de fechas
 **Para** detectar horas muertas
 
@@ -213,7 +213,7 @@ Organizadas por épica y por historia de usuario. Cada historia referencia sus r
 | Agenda del consultorio | US-001 a US-003 | Imprescindible |
 | Turnos | US-004 a US-007 | Imprescindible |
 | Reserva pública | US-008 a US-009 | Imprescindible |
-| Recordatorios | US-010 | Imprescindible |
-| Ficha clínica | US-011 a US-012 | Imprescindible |
-| Cobros | US-013 | Imprescindible |
-| Administración y auditoría | US-014 a US-015 | Imprescindible (US-015 puede postergarse) |
+| Recordatorios | US-010 | Post-MVP (fuera de alcance del MVP consolidado) |
+| Ficha clínica | US-011 a US-012 | Post-MVP (fuera de alcance del MVP consolidado) |
+| Cobros | US-013 | Post-MVP (fuera de alcance del MVP consolidado) |
+| Configuración y auditoría (odontólogo/dueño) | US-014 | Imprescindible (US-015 post-MVP) |

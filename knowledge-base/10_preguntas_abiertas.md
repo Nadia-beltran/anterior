@@ -53,9 +53,9 @@
 | Media | ¿La cancelación con menos de 24 h se bloquea o se permite con penalidad? | RN-AG-08 | Product Owner |
 | Media | ¿Qué datos mínimos exige la ficha clínica sin caer en historia clínica completa? | Modelo clínico | Odontólogo responsable |
 | Media | ¿Se conservan turnos cancelados para reportes? ¿Por cuánto tiempo? | Modelo y auditoría | Product Owner |
-| Baja | ¿El recordatorio de 24 h y 2 h es fijo o configurable? | Job de recordatorios | Administrador |
+| Baja | ¿El recordatorio de 24 h y 2 h es fijo o configurable? | Job de recordatorios | Odontólogo (dueño) |
 | Baja | ¿Hace falta exportar datos de pacientes (CSV/PDF)? | Post-MVP | Product Owner |
-| Baja | ¿El sistema debe manejar feriados nacionales automáticamente? | Bloqueos | Administrador |
+| Baja | ¿El sistema debe manejar feriados nacionales automáticamente? | Bloqueos | Odontólogo (dueño) |
 | Baja | ¿Cómo se resuelve la Etapa 7 (Engram) sin el CLI instalado? | Entrega | Docente / equipo |
 
 ## Puntos “No evidenciado” del Discovery a resolver

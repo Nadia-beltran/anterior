@@ -49,7 +49,7 @@ Appointment 1───N AuditEvent
 - `email` varchar(160) UNIQUE NOT NULL
 - `passwordHash` varchar(100) NOT NULL
 - `fullName` varchar(120) NOT NULL
-- `role` enum(`ADMIN`, `RECEPTION`, `DENTIST`) NOT NULL
+- `role` enum(`RECEPTION`, `DENTIST`) NOT NULL — `DENTIST` es el dueño del consultorio
 - `professionalId` UUID FK → Professional NULL — obligatorio si `role = DENTIST`
 - `active` boolean DEFAULT true
 - Constraint: `role = DENTIST` ⇒ `professionalId IS NOT NULL`
@@ -170,7 +170,7 @@ Appointment 1───N AuditEvent
 | Entidad | Datos ficticios |
 |---|---|
 | Clinic | `Clínica Demo`, slug `demo`, `cancellationHours = 24` |
-| Users | `admin@demo.test` (ADMIN), `recepcion@demo.test` (RECEPTION), `odontologo@demo.test` (DENTIST) — contraseñas de desarrollo, nunca reales |
+| Users | `recepcion@demo.test` (RECEPTION), `odontologo@demo.test` (DENTIST, dueño) — contraseñas de desarrollo, nunca reales |
 | Professional | `Dra. Demo Uno` |
 | Chair | `Sillón 1` |
 | Services | `Consulta` 30 min, `Limpieza` 40 min, `Obturación` 45 min |

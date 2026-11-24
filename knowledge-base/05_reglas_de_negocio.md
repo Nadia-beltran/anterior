@@ -12,7 +12,7 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad con funcionali
 - **RN-AG-05 — Disponibilidad dentro del horario de trabajo.** Un turno solo puede crearse dentro de un `WorkingHours` del profesional, salvo sobreturno explícito (ver RN-AG-09).
 - **RN-AG-06 — Bloqueos.** Un turno no puede superponerse con un `ScheduleBlock` que afecte a su profesional o a su sillón.
 - **RN-AG-07 — Liberación atómica al reprogramar.** Al mover un turno, el intervalo anterior se libera y el nuevo se ocupa en la misma transacción. Si el nuevo horario falla, no se libera el anterior.
-- **RN-AG-08 — Antelación mínima de cancelación.** Un turno no puede cancelarse si faltan menos de `clinic.cancellationHours` horas (24 por defecto). El administrador puede modificarlo.
+- **RN-AG-08 — Antelación mínima de cancelación.** Un turno no puede cancelarse si faltan menos de `clinic.cancellationHours` horas (24 por defecto). El odontólogo (dueño) puede modificarlo.
 - **RN-AG-09 — Sobreturnos.** En el MVP **no** se permiten sobreturnos: todo turno debe respetar RN-AG-01 y RN-AG-02. (Pendiente de confirmación, ver `10_preguntas_abiertas.md`.)
 - **RN-AG-10 — No se cancela un turno iniciado.** Un turno en estado `IN_PROGRESS` o `COMPLETED` no puede cancelarse.
 - **RN-AG-11 — Concurrencia.** Dos solicitudes simultáneas para el mismo intervalo: solo una se confirma. La otra recibe `409 Conflict`. Se resuelve con bloqueo optimista (`version`) más una restricción de exclusión en base de datos.
@@ -35,14 +35,14 @@ Cada regla tiene un código `RN-{DOMINIO}-{NN}` para trazabilidad con funcionali
 
 ## Dominio: Clínica (RN-CL)
 
-- **RN-CL-01 — Acceso a ficha clínica.** Solo odontólogo (edición) y administrador (lectura) acceden a la ficha clínica. Recepción no edita contenido clínico.
+- **RN-CL-01 — Acceso a ficha clínica.** Solo el odontólogo (dueño) accede a la ficha clínica (edición y lectura). Recepción no edita contenido clínico.
 - **RN-CL-02 — Odontograma en notación FDI.** `toothNumber` entre 11 y 85; una condición por pieza y superficie.
 - **RN-CL-03 — Trazabilidad de la ficha.** Toda modificación de `ClinicalRecord` registra `updatedBy` y `updatedAt`.
 - **RN-CL-04 — Ficha mínima.** El MVP no incluye receta electrónica, imágenes ni firma digital.
 
 ## Dominio: Cobros (RN-CO)
 
-- **RN-CO-01 — Seña manual.** La seña se registra en recepción/administración con importe y medio de pago. No hay pasarela online.
+- **RN-CO-01 — Seña manual.** La seña se registra en recepción o por el odontólogo (dueño) con importe y medio de pago. No hay pasarela online.
 - **RN-CO-02 — Importe positivo.** `amount > 0`.
 - **RN-CO-03 — Una seña requiere turno existente** y no puede registrarse sobre un turno cancelado.
 - **RN-CO-04 — La seña no bloquea el turno.** Su ausencia no impide reservar; es un registro contable en el MVP.

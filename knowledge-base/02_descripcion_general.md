@@ -68,14 +68,14 @@ La mensajería se define como interfaz `NotificationPort` con dos adaptadores: `
 | Reserva pública | `POST /api/public/appointments` | Público, rate-limited |
 | Turnos | `GET/POST /api/appointments`, `GET/PUT/DELETE /api/appointments/{id}`, `POST /api/appointments/{id}/reschedule`, `POST /api/appointments/{id}/cancel` | Staff |
 | Agenda | `GET /api/agenda?from=&to=&professionalId=&chairId=` | Staff |
-| Profesionales | `GET/POST/PUT /api/professionals` | Admin |
-| Sillones | `GET/POST/PUT /api/chairs` | Admin |
-| Prestaciones | `GET/POST/PUT /api/services` | Admin |
+| Profesionales | `GET/POST/PUT /api/professionals` | Odontólogo (dueño) |
+| Sillones | `GET/POST/PUT /api/chairs` | Odontólogo (dueño) |
+| Prestaciones | `GET/POST/PUT /api/services` | Odontólogo (dueño) |
 | Pacientes | `GET/POST/PUT /api/patients` | Staff |
 | Ficha clínica | `GET/PUT /api/patients/{id}/clinical-record` | Odontólogo |
 | Odontograma | `GET/PUT /api/patients/{id}/odontogram` | Odontólogo |
 | Señones | `POST /api/appointments/{id}/deposit` | Recepción |
-| Bloqueos | `GET/POST/DELETE /api/blocks` | Admin |
-| Auditoría | `GET /api/audit?entity=&from=&to=` | Admin |
+| Bloqueos | `GET/POST/DELETE /api/blocks` | Odontólogo (dueño) |
+| Auditoría | `GET /api/audit?entity=&from=&to=` | Odontólogo (dueño) |
 
 **Convenciones:** JSON camelCase, fechas ISO-8601 con zona horaria `America/Argentina/Buenos_Aires`, errores con `application/problem+json` (RFC 7807).

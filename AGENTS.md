@@ -85,11 +85,11 @@ El `find-skill` de la fundación las recomendó; requieren aprobación explícit
 
 El plan de implementación completo está en [CHANGES.md](CHANGES.md). Resumen:
 
-- **Total**: 25 changes en 11 fases.
-- **Camino crítico** (7): `C-01 → C-02 → C-03 → C-04 → C-05 → C-07 → C-09`.
-- **Change de la entrega OPSX**: `C-09` (`appointment-core`), con doble defensa: `AgendaPolicy` en dominio + `EXCLUDE USING gist` en PostgreSQL.
-- **Primer change**: `C-01` (`foundation-setup`).
-- **Bloqueante conocido**: sin JDK 17+ instalado, `C-01` no puede completarse (ver `knowledge-base/10_preguntas_abiertas.md` §IN-04).
+- **Total**: 11 changes en 7 olas.
+- **Camino crítico** (4): `C-01 → C-02 → C-03 → C-04`.
+- **Change de la entrega OPSX**: `C-04` (`appointment-core`), con doble defensa: `AgendaPolicy` en dominio + `EXCLUDE USING gist` en PostgreSQL.
+- **Primer change**: `C-02` (`core-models`).
+- **Bloqueante conocido**: sin JDK 17+ instalado, `C-02` no puede completarse (ver `knowledge-base/10_preguntas_abiertas.md` §IN-04).
 
 **Antes de iniciar un item**: leé [CHANGES.md](CHANGES.md), identificá las dependencias del change y los archivos de "Leer antes".
 
