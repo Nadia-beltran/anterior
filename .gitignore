@@ -1,0 +1,18 @@
+# >>> active-stack:team-mode >>>
+# Archivos locales del equipo: nunca se versionan (repo publico).
+.active-stack/team.local.json
+.active-stack/me.local.json
+# <<< active-stack:team-mode <<<
+
+# Backend (Spring Boot / Gradle)
+backend/build/
+backend/.gradle/
+*.class
+
+# Frontend (Vite / npm)
+frontend/node_modules/
+frontend/dist/
+
+# Entorno local (secretos)
+.env
+

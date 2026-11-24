@@ -1,0 +1,384 @@
+{
+  "version": 5,
+  "step": "done",
+  "owner": "active-orchestrator",
+  "kb": {
+    "created_by": "kb-creator",
+    "source": "ingest",
+    "discovery": {
+      "problem": "Los consultorios odontologicos chicos de Argentina coordinan turnos por WhatsApp y planillas, lo que produce solapamientos, ausencias, horas muertas y perdida de pacientes.",
+      "system_type": "web_app",
+      "domain": "health_dental_scheduling",
+      "scale": "public_multi_user",
+      "stack": "Spring Boot 3.3 (Java 17) + Gradle + Hibernate + PostgreSQL; frontend TypeScript vanilla (Vite)",
+      "needs_infra": true
+    },
+    "files": [
+      "knowledge-base/01_vision_y_objetivos.md",
+      "knowledge-base/02_descripcion_general.md",
+      "knowledge-base/03_actores_y_roles.md",
+      "knowledge-base/04_modelo_de_datos.md",
+      "knowledge-base/05_reglas_de_negocio.md",
+      "knowledge-base/06_funcionalidades.md",
+      "knowledge-base/07_flujos_principales.md",
+      "knowledge-base/08_arquitectura_propuesta.md",
+      "knowledge-base/09_decisiones_y_supuestos.md",
+      "knowledge-base/10_preguntas_abiertas.md",
+      "knowledge-base/README.md"
+    ]
+  },
+  "roadmap": {
+    "created_by": "roadmap-generator",
+    "source": "CHANGES.md",
+    "changes_file": "CHANGES.md",
+    "changes": [
+      "C-01",
+      "C-02",
+      "C-03",
+      "C-04",
+      "C-05",
+      "C-06",
+      "C-07",
+      "C-08",
+      "C-09",
+      "C-10",
+      "C-11",
+      "C-12",
+      "C-13",
+      "C-14",
+      "C-15",
+      "C-16",
+      "C-17",
+      "C-18",
+      "C-19",
+      "C-20",
+      "C-21",
+      "C-22",
+      "C-23",
+      "C-24",
+      "C-25"
+    ]
+  },
+  "visual_design": {
+    "mode": "system-and-mockups",
+    "revision": 2,
+    "approval": "approved",
+    "approved_on": "2026-11-24",
+    "approved_by": "user",
+    "brand_name": "Estudio Sonrisa",
+    "decided_on": "2026-11-23",
+    "revised_on": "2026-11-24",
+    "files": [
+      "design-system/README.md",
+      "design-system/brand.md",
+      "design-system/brand.js",
+      "design-system/tokens.css",
+      "design-system/components.html",
+      "design-system/assets/logo.svg",
+      "design-system/scripts/capture-previews.mjs",
+      "design-system/previews/mobile-390.png",
+      "design-system/previews/desktop-1440.png"
+    ]
+  },
+  "discovery": {
+    "created_by": "discovery-research",
+    "sources": [
+      "https://www.dentalsoft.com.ar/funcionalidades",
+      "https://dentalhub.com.ar/",
+      "https://dentalcore.app/",
+      "https://dental.delriotech.com.ar/",
+      "https://www.clinia.com.ar/odontologia",
+      "https://dentatools.co/ar/",
+      "https://dentalflow.ar/",
+      "https://odontosuite.com.ar/",
+      "https://www.denpro.ar/",
+      "https://www.softwaredentalink.com/ar/planes"
+    ],
+    "competitors": [
+      { "name": "DentalSoft", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "DentalHub", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "OdontoSuite", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "DentalFLOW", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "Dentatools", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "DentalCore", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "DentalSaaS", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "ClinIA", "notes_file": "docs/discovery/informe-discovery.md" },
+      { "name": "DenPro", "notes_file": "docs/discovery/informe-discovery.md" }
+    ],
+    "problema": "Los consultorios odontologicos chicos de Argentina (1-3 sillones) coordinan turnos por WhatsApp, telefono y planillas, lo que produce solapamientos, ausencias, horas muertas y perdida de pacientes.",
+    "usuarios": ["Paciente", "Recepcion / secretaria", "Odontologo", "Administrador"],
+    "casos_de_uso": [
+      "Reservar un turno online sin llamar ni pisar otro turno",
+      "Reprogramar o cancelar liberando el horario anterior en la misma operacion",
+      "Impedir solapamientos por profesional y por sillon",
+      "Ver ficha y odontograma al abrir el turno",
+      "Registrar la sena cobrada en el mostrador",
+      "Enviar recordatorios por email antes del turno"
+    ],
+    "funcionalidades_necesarias": [
+      "Agenda diaria y semanal multi-profesional y multi-sillon",
+      "Duracion variable por prestacion",
+      "Reserva publica por enlace, mobile, sin app",
+      "Prevencion de solapamiento por profesional y por sillon",
+      "Reprogramacion y cancelacion con liberacion atomica del horario",
+      "Antelacion minima de cancelacion configurable (24 h por defecto)",
+      "Recordatorios por email transaccional",
+      "Ficha clinica con odontograma basico",
+      "Registro manual de sena",
+      "Roles: paciente, recepcion, odontologo, administrador",
+      "Auditoria de cambios de turno"
+    ],
+    "funcionalidades_opcionales": [
+      "Lista de espera automatica",
+      "Multi-sucursal",
+      "Facturacion electronica ARCA y liquidacion de obras sociales",
+      "Campanas de recuperacion de pacientes",
+      "App movil nativa",
+      "Periodontograma completo, imagenes y firma digital",
+      "Cobro online de sena con pasarela"
+    ],
+    "reglas_de_negocio": [
+      "Un profesional y un sillon no pueden tener dos turnos superpuestos",
+      "Cada prestacion define su duracion; no hay bloques fijos",
+      "Antelacion minima de cancelacion configurable, 24 h por defecto",
+      "Reprogramar libera el horario anterior en la misma transaccion",
+      "No se cancela un turno ya iniciado",
+      "Un turno que empieza cuando termina otro no es solapamiento",
+      "La sena se registra manualmente; no hay pasarela online en el MVP",
+      "Ejemplos, tests y capturas usan datos ficticios"
+    ],
+    "integraciones": [
+      "Email transaccional (MVP)",
+      "WhatsApp Business API como puerto con adaptador simulado (no activo)",
+      "Mercado Pago (post-MVP)",
+      "AFIP/ARCA (post-MVP)",
+      "Obras sociales y prepagas (post-MVP)"
+    ],
+    "restricciones": [
+      "Un solo change implementable en el ciclo OPSX",
+      "Sin servicios pagos",
+      "Solo datos ficticios en ejemplos, tests y capturas",
+      "Plazo corto",
+      "Frontend TypeScript vanilla; backend Spring Boot, Gradle, Hibernate y PostgreSQL",
+      "Requiere JDK 17+ (no instalado en la maquina)",
+      "Grupo de 5 integrantes (el documento fija maximo 3; confirmado continuar con 5)"
+    ],
+    "riesgos": [
+      "Correccion de la agenda: solapamientos, bordes, duraciones y reprogramaciones",
+      "Alcance del MVP mayor que el plazo",
+      "WhatsApp pago y con aprobaciones de Meta",
+      "Datos sensibles de salud y cumplimiento de Ley 25.326 / 26.529",
+      "Adopcion por parte de la secretaria",
+      "Spring Boot sin JDK instalado: el change no compila"
+    ],
+    "preguntas_abiertas": [
+      "La reserva publica exige cuenta del paciente o alcanza con DNI y telefono",
+      "Como se define la grilla de disponibilidad por profesional",
+      "El sillon es recurso compartido o asignado a un profesional",
+      "Control de concurrencia ante dos reservas simultaneas del mismo horario",
+      "El MVP permite sobreturnos o los bloquea",
+      "Que se hace con un turno cuando el paciente no asiste",
+      "La sena es obligatoria para reservar o solo registro contable",
+      "Datos minimos de la ficha clinica del MVP",
+      "El informe requiere el PDF o alcanza el Markdown versionado",
+      "Como se resuelve la Etapa 7 (Engram) sin el CLI instalado"
+    ]
+  },
+  "skills": {
+    "recommended": [
+      {
+        "id": "github/awesome-copilot@java-springboot",
+        "installs": "22.3K",
+        "fit": "Patrones de Spring Boot en Java para todo el backend (C-01 a C-25)."
+      },
+      {
+        "id": "affaan-m/ecc@springboot-tdd",
+        "installs": "13.4K",
+        "fit": "TDD con Spring Boot; el modo Strict TDD está activo en el proyecto."
+      },
+      {
+        "id": "giuseppe-trisciuoglio/developer-kit@spring-boot-security-jwt",
+        "installs": "4.4K",
+        "fit": "JWT, filtros y RBAC para C-03 auth-jwt."
+      },
+      {
+        "id": "wshobson/agents@postgresql-table-design",
+        "installs": "29.4K",
+        "fit": "Diseño de tablas y constraints para C-02 y C-09 (EXCLUDE USING gist)."
+      },
+      {
+        "id": "github/awesome-copilot@postgresql-optimization",
+        "installs": "17.3K",
+        "fit": "Índices y consultas de agenda y reportes (C-12, C-25)."
+      },
+      {
+        "id": "affaan-m/ecc@database-migrations",
+        "installs": "14.1K",
+        "fit": "Migraciones Flyway versionadas (C-02 a C-18)."
+      },
+      {
+        "id": "wshobson/agents@typescript-advanced-types",
+        "installs": "102K",
+        "fit": "Tipos estrictos para el frontend TypeScript vanilla."
+      },
+      {
+        "id": "addyosmani/web-quality-skills@accessibility",
+        "installs": "73.9K",
+        "fit": "Accesibilidad en agenda, turnos y reserva pública (C-19 a C-24)."
+      },
+      {
+        "id": "anthropics/skills@webapp-testing",
+        "installs": "213.4K",
+        "fit": "Pruebas de interfaz sobre la app servida por Spring Boot."
+      },
+      {
+        "id": "mattpocock/skills@code-review",
+        "installs": "930.4K",
+        "fit": "Revisión de PRs del modo equipo (5 integrantes, 11 olas)."
+      }
+    ],
+    "installed": []
+  },
+  "foundation": {
+    "version": 1,
+    "approved_on": "2026-11-23",
+    "order": [
+      "openspec-init",
+      "discovery",
+      "kb",
+      "visual-design",
+      "roadmap",
+      "task-management",
+      "team-mode",
+      "memory-policy",
+      "find-skill",
+      "registry",
+      "agents"
+    ],
+    "phases": {
+      "openspec-init": {
+        "variant": "openspec-cli",
+        "status": "done",
+        "requires": [],
+        "outputs": ["openspec/", ".agents/skills/"],
+        "decided_on": "2026-11-23"
+      },
+      "discovery": {
+        "variant": "interview",
+        "status": "done",
+        "requires": ["openspec-init"],
+        "outputs": [
+          "docs/discovery/informe-discovery.md",
+          "docs/discovery/informe-discovery.pdf",
+          "docs/discovery/discovery.md",
+          "docs/discovery/research-crudo.md"
+        ],
+        "decided_on": "2026-11-23"
+      },
+      "kb": {
+        "variant": "import",
+        "status": "done",
+        "requires": ["discovery"],
+        "outputs": ["knowledge-base/"],
+        "decided_on": "2026-11-23"
+      },
+      "visual-design": {
+        "variant": "system-and-mockups",
+        "status": "done",
+        "requires": [],
+        "outputs": ["design-system/"],
+        "decided_on": "2026-11-23",
+        "approved_on": "2026-11-24"
+      },
+      "roadmap": {
+        "variant": "local-markdown",
+        "status": "done",
+        "requires": ["kb"],
+        "outputs": ["CHANGES.md"],
+        "decided_on": "2026-11-23"
+      },
+      "task-management": {
+        "variant": "local",
+        "status": "done",
+        "requires": ["roadmap"],
+        "outputs": [".active-stack/roadmap.json"],
+        "decided_on": "2026-11-23"
+      },
+      "team-mode": {
+        "variant": "new",
+        "status": "done",
+        "requires": ["roadmap"],
+        "outputs": [
+          ".active-stack/team.json",
+          ".active-stack/team.local.json",
+          ".github/pull_request_template.md",
+          ".github/CODEOWNERS",
+          ".gitignore"
+        ],
+        "decided_on": "2026-11-24",
+        "team": {
+          "size": 5,
+          "names_versioned": false,
+          "tracking": "local",
+          "reviewers": { "primary": "m1", "backup": "m3" },
+          "waves": 11,
+          "changes_per_member": 5,
+          "assignment": {
+            "m1": ["C-01", "C-02", "C-03", "C-04", "C-09"],
+            "m2": ["C-06", "C-08", "C-10", "C-11", "C-25"],
+            "m3": ["C-05", "C-07", "C-18", "C-22", "C-23"],
+            "m4": ["C-12", "C-13", "C-14", "C-19", "C-24"],
+            "m5": ["C-15", "C-16", "C-17", "C-20", "C-21"]
+          }
+        }
+      },
+      "memory-policy": {
+        "variant": "local",
+        "status": "done",
+        "requires": [],
+        "outputs": [],
+        "decided_on": "2026-11-24"
+      },
+      "find-skill": {
+        "variant": "recommend",
+        "status": "done",
+        "requires": ["kb"],
+        "outputs": [],
+        "decided_on": "2026-11-24"
+      },
+      "registry": {
+        "variant": "index",
+        "status": "done",
+        "requires": ["find-skill"],
+        "outputs": [".atl/skill-registry.md"],
+        "decided_on": "2026-11-24"
+      },
+      "agents": {
+        "variant": "generate",
+        "status": "done",
+        "requires": ["kb", "roadmap"],
+        "outputs": ["AGENTS.md", "CLAUDE.md"],
+        "decided_on": "2026-11-24",
+        "created_by": "agent-instruction",
+        "files": ["AGENTS.md", "CLAUDE.md"],
+        "reglas_applied": [
+          "no-build-no-commit-without-request",
+          "no-ai-coauthorship",
+          "no-merge-without-pr",
+          "one-branch-per-ficha",
+          "no-jpa-entities-in-controllers",
+          "no-business-logic-in-controllers",
+          "transactional-only-in-use-case",
+          "flyway-immutable-migrations",
+          "ddl-auto-validate",
+          "java-time-with-zone",
+          "timestamptz-for-turnos",
+          "exclude-using-gist-kept",
+          "no-any-no-literal-colors",
+          "fictitious-data-only",
+          "testcontainers-real-db-and-green-tests"
+        ]
+      }
+    }
+  }
+}

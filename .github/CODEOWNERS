@@ -1,0 +1,39 @@
+# Built from the Zona of each ficha in CHANGES.md and the risk reviewers.
+# Format: <path> @primary-reviewer @backup-reviewer
+# Members without a `github` handle are left out and noted in the summary.
+#
+# Primary reviewer: Nadia (m1) -> @Nadia-beltran
+# Backup reviewer:  Guada (m3) -> sin handle de GitHub todavia, queda fuera del
+#                   archivo hasta que se vincule su cuenta en team.json.
+# Noelia (m2), Juani (m4) y Melanie (m5) tampoco tienen handle: sus zonas quedan
+#                   cubiertas por el revisor principal.
+
+# --- Zonas de riesgo (CRITICO / ALTO) ---
+/backend/src/main/java/ar/edu/turnos/domain/model/ @Nadia-beltran
+/backend/src/main/java/ar/edu/turnos/domain/policy/ @Nadia-beltran
+/backend/src/main/java/ar/edu/turnos/infrastructure/security/ @Nadia-beltran
+/backend/src/main/java/ar/edu/turnos/infrastructure/persistence/ @Nadia-beltran
+/backend/src/main/resources/db/migration/ @Nadia-beltran
+/backend/src/main/java/ar/edu/turnos/domain/port/ @Nadia-beltran
+
+# --- Backend de dominio ---
+/backend/src/main/java/ar/edu/turnos/application/ @Nadia-beltran
+/backend/src/main/java/ar/edu/turnos/infrastructure/web/ @Nadia-beltran
+/backend/src/main/java/ar/edu/turnos/infrastructure/notification/ @Nadia-beltran
+/backend/src/main/java/ar/edu/turnos/infrastructure/scheduling/ @Nadia-beltran
+/backend/src/test/ @Nadia-beltran
+
+# --- Frontend (una carpeta, un duenio) ---
+/frontend/src/shared/ @Nadia-beltran
+/frontend/src/features/public-booking/ @Nadia-beltran
+/frontend/src/features/appointments/ @Nadia-beltran
+/frontend/src/features/agenda/ @Nadia-beltran
+/frontend/src/features/clinical/ @Nadia-beltran
+/frontend/src/features/admin/ @Nadia-beltran
+
+# --- Fundacion del proyecto ---
+/CHANGES.md @Nadia-beltran
+/design-system/ @Nadia-beltran
+/knowledge-base/ @Nadia-beltran
+/.active-stack/team.json @Nadia-beltran
+/.github/ @Nadia-beltran
