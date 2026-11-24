@@ -38,7 +38,10 @@ C-01 foundation-setup
         │     ├── C-08 frontend-shell
         │     │     ├── C-09 frontend-agenda
         │     │     └── C-10 frontend-dentist
-        │     └── (post-MVP: notificaciones, ficha clínica, seña, reportes)
+        │     └── C-11 notification              (post-MVP, fuera de alcance)
+        └── C-17 clinical-record                 (post-MVP, fuera de alcance)
+              └── C-18 deposit-registration       (post-MVP, fuera de alcance)
+                    └── C-25 occupancy-report    (post-MVP, fuera de alcance)
 ```
 
 ### Olas de ejecución — 7 olas verificadas contra el grafo
@@ -74,21 +77,21 @@ Desde `C-04` se abren cinco ramas terminales; la más larga es `C-07 → C-11` (
 | Miembro | Dominio |
 |---|---|
 | `m1` (Nadia, líder) | Fundación y camino crítico (modelos, auth, agenda) |
-| `m2` (Noelia) | Auth y reserva pública (último change) |
+| `m2` (Noelia) | Canal público (backend y su interfaz) — incluye el último change |
 | `m3` (Guada) | Reprogramación y gestión del consultorio |
 | `m4` (Juani) | Frontend: shell y agenda |
-| `m5` (Melanie) | Ciclo de vida y canal público |
+| `m5` (Melanie) | Auth y ciclo de vida de turnos |
 
 ```
-Ola │ m1 (Fundación/Núcleo) │ m2 (Backend turnos) │ m3 (Reprog./Gestión) │ m4 (Frontend)         │ m5 (Ciclo/Canal)
-────┼───────────────────────┼─────────────────────┼──────────────────────┼───────────────────────┼──────────────────────
- 1  │ C-01 foundation-setup │          —          │          —           │          —            │          —
- 2  │ C-02 core-models      │          —          │          —           │          —            │          —
- 3  │          —            │ C-03 auth-jwt       │          —           │          —            │          —
- 4  │ C-04 appointment-core │          —          │          —           │ C-08 frontend-shell   │          —
- 5  │          —            │          —          │ C-10 frontend-dentist│ C-09 frontend-agenda  │ C-05 appt-lifecycle
- 6  │          —            │          —          │ C-06 appt-reschedule │          —            │ C-07 public-channel
- 7  │          —            │ C-11 frontend-pub-bkg│        —            │          —            │          —
+Ola │ m1 (Fundación/Núcleo) │ m2 (Canal público)     │ m3 (Reprog./Gestión) │ m4 (Frontend)         │ m5 (Auth/Ciclo)
+────┼───────────────────────┼─────────────────────────┼──────────────────────┼───────────────────────┼──────────────────────
+ 1  │ C-01 foundation-setup │          —              │          —           │          —            │          —
+ 2  │ C-02 core-models      │          —              │          —           │          —            │          —
+ 3  │          —            │          —              │          —           │          —            │ C-03 auth-jwt
+ 4  │ C-04 appointment-core │          —              │          —           │ C-08 frontend-shell   │          —
+ 5  │          —            │          —              │ C-10 frontend-dentist│ C-09 frontend-agenda  │ C-05 appt-lifecycle
+ 6  │          —            │ C-07 public-channel     │ C-06 appt-reschedule │          —            │          —
+ 7  │          —            │ C-11 frontend-pub-bkg  │          —           │          —            │          —
 ```
 
 **Verificación de dependencias:** cada change tiene todas sus dependencias en olas estrictamente anteriores. Total 11 changes en 7 olas. m1=3, m2=2, m3=2, m4=2, m5=2.
@@ -167,7 +170,7 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Backend turnos) │ m3 (Reprog./Gestión
 - **Zona**: `backend/src/main/java/ar/edu/turnos/infrastructure/security/`, `backend/src/main/java/ar/edu/turnos/infrastructure/web/auth/`
 - **Requiere**: opencode · windows
 - **Modo**: sdd
-- **Responsable**: m2
+- **Responsable**: m5
 - **Ola**: 3
 - **Governance**: CRITICO
 - **Leer antes**:
@@ -272,7 +275,7 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Backend turnos) │ m3 (Reprog./Gestión
 - **Zona**: `backend/src/main/java/ar/edu/turnos/infrastructure/web/public/`, `backend/src/main/java/ar/edu/turnos/application/usecase/`
 - **Requiere**: opencode · windows
 - **Modo**: sdd
-- **Responsable**: m5
+- **Responsable**: m2
 - **Ola**: 6
 - **Governance**: ALTO
 - **Leer antes**:
@@ -352,7 +355,7 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Backend turnos) │ m3 (Reprog./Gestión
 - **Requiere**: opencode · windows
 - **Modo**: sdd
 - **Responsable**: m3
-- **Ola**: 6
+- **Ola**: 5
 - **Governance**: MEDIO
 - **Leer antes**:
   - `knowledge-base/06_funcionalidades.md` §US-002, §US-003, §US-014
@@ -389,16 +392,17 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Backend turnos) │ m3 (Reprog./Gestión
 
 ## Fuera de alcance (post-MVP)
 
-Los siguientes ítems se pasan a post-MVP por no ser indispensables para el flujo core (reserva, reprogramación, cancelación sin solapamiento, auditoría básica). Se retoman cuando el MVP esté estable. No forman parte de la numeración activa C-01..C-11.
+Los siguientes features del roadmap original se pasan a post-MVP por no ser indispensables para el flujo core (reserva, reprogramación, cancelación sin solapamiento, auditoría básica). Se retoman cuando el MVP esté estable:
 
-- **FUERA-01** `notificaciones-recordatorios` — puerto de mensajería y recordatorios por email (ex C-15 + C-16)
-- **FUERA-02** `ficha-clinica-odontograma` — ficha clínica mínima y odontograma (ex C-17)
-- **FUERA-03** `sena-manual` — registro manual de seña en recepción (ex C-18)
-- **FUERA-04** `reportes-ocupacion` — reportes de ocupación por profesional y sillón (ex C-25)
+- Ficha clínica mínima y odontograma (ex `C-17` `clinical-record`) — post-MVP
+- Registro manual de seña en recepción (ex `C-18` `deposit-registration`) — post-MVP
+- Reportes de ocupación (ex `C-25` `occupancy-report`) — post-MVP
+- Puerto de mensajería y recordatorios por email (ex `C-15`+`C-16` `notification`) — post-MVP
+- UI de ficha/odontograma (la gestión del consultorio queda en `C-10` `frontend-dentist`; la parte clínica se activa en post-MVP)
 
-**IDs retirados (no reciclados):** C-13, C-14, C-15, C-16, C-17, C-18, C-19, C-20, C-21, C-23, C-25 (fusionados o pasados a post-MVP). Los IDs originales C-09, C-10, C-11, C-12 se renumeraron a C-04, C-06, C-05, C-11 respectivamente; C-04..C-08 originales se fusionaron en C-02.
+**IDs retirados (no reciclados):** C-13, C-14, C-15, C-16, C-17, C-18, C-19, C-20, C-21, C-23, C-25 (fusionados o pasados a post-MVP).
 
-**Nota sobre IDs.** Los changes que sobreviven usan IDs secuenciales C-01..C-11 para claridad. Los huecos en la numeración original corresponden a changes retirados o fusionados.
+**Nota sobre IDs.** Los changes que sobreviven conservan su ID original (C-01, C-02, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10, C-11) para no reciclar IDs retirados. Los huecos en la numeración corresponden a changes retirados o fusionados.
 
 ---
 
