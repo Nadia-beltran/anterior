@@ -7,6 +7,10 @@ plugins {
 group = 'ar.edu.turnos'
 version = '0.1.0-SNAPSHOT'
 
+// Docker Engine 29 exige API >= 1.44; Testcontainers 1.19.x (docker-java 3.3.x)
+// negocia por defecto 1.32 y el daemon rechaza la conexion.
+ext['testcontainers.version'] = '1.21.4'
+
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -25,6 +29,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.security:spring-security-crypto'
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'

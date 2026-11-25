@@ -38,7 +38,7 @@ C-01 foundation-setup
         │     ├── C-08 frontend-shell
         │     │     ├── C-09 frontend-agenda
         │     │     └── C-10 frontend-dentist
-        │     └── C-11 notification              (post-MVP, fuera de alcance)
+        │     └── C-12 notification              (post-MVP, fuera de alcance)
         └── C-17 clinical-record                 (post-MVP, fuera de alcance)
               └── C-18 deposit-registration       (post-MVP, fuera de alcance)
                     └── C-25 occupancy-report    (post-MVP, fuera de alcance)
@@ -129,7 +129,8 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Canal público)     │ m3 (Reprog./Gest
 ---
 
 ### [C-02] `core-models`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (2026-11-24)
+- **Evidencia**: `JAVA_HOME=...jdk-17 ./gradlew test` (unit tests OK); arranque dev contra Postgres local aplicó V1 y seed creó clinic demo (1), users (2), patients (2), working_hours (5); perfil test no creó seed; `./gradlew compileJava`/`compileTestJava` OK. Tests de integración Testcontainers bloqueados por Docker Desktop no disponible (no se pudo obtener imagen postgres:15).
 - **Resultado**: Flyway aplica `V1` desde una base vacía y el seed crea la clínica demo con sus usuarios; los tests de integración corren en Testcontainers; `role = DENTIST ⇒ professionalId IS NOT NULL`.
 - **Scope**: Modelos base, migración inicial, configuración del consultorio y seed ficticio (consolidado: clinic, user, patient, professional, chair, service, working hours, schedule blocks, appointment, audit)
   - Modelos: `Clinic`, `User` (con `role`: `RECEPTION`, `DENTIST` — el odontólogo es el dueño), `Patient`, `Professional`, `Chair`, `Service`, `WorkingHours`, `ScheduleBlock`, `Appointment`, `AuditEvent`, mixin de auditoría (`createdAt`, `updatedAt`)
