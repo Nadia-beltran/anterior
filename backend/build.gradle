@@ -30,6 +30,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.security:spring-security-crypto'
+    // C-04: solo la API de SecurityContextHolder para el adapter de identidad;
+    // no se agrega spring-boot-starter-security (sin filtros ni autoconfiguracion).
+    implementation 'org.springframework.security:spring-security-core'
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
