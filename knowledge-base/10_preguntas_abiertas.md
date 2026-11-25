@@ -82,3 +82,50 @@ Estos datos quedaron sin respaldo público en la investigación y deben verifica
 | Estrategia de despliegue (hosting) | Antes de Apply |
 | Política de retención de datos clínicos | Antes de producción |
 | Plan de pruebas con usuarios reales (datos ficticios) | Después del change |
+
+---
+
+## Resoluciones (2026-11-24)
+
+Las siguientes preguntas abiertas quedaron resueltas por decision del equipo/product owner. Las respuestas son contrato para los changes que dependen de ellas.
+
+### Prioridad Alta
+
+| Pregunta | Resolucion |
+|---|---|
+| Q-03 - El sillon es recurso compartido o asignado? | **Asignado**: cada profesional tiene sillon(es) fijo(s); la disponibilidad se valida por profesional. |
+| RN-AG-09 - El MVP permite sobreturnos? | **Bloquear**: no se permite solapamiento; un turno que empieza cuando termina otro si se acepta (borde abierto, RN-AG-03). |
+| Concurrencia ante dos reservas simultaneas | **Optimista + constraint DB** (doble defensa, DD-06): bloqueo optimista (version) en la aplicacion y EXCLUDE USING gist en Postgres. |
+| IN-01 - El grupo de 5 esta autorizado? | **Si, se continua con 5 integrantes** (m1...m5 segun .active-stack/team.json). |
+| IN-04 - Quien instala el JDK y Docker? | **JDK 26 y Docker instalados** en la maquina de desarrollo. El build usa --release 17; los tests de integracion corren con Testcontainers sobre Docker. |
+
+### Prioridad Media
+
+| Pregunta | Resolucion |
+|---|---|
+| Turno cuando el paciente no asiste | **Marcar NO_SHOW y no liberar** el horario (alineado con C-05). |
+| La sena es obligatoria? | **Solo registro contable** (no obligatoria para confirmar; alineado con DD-05). |
+| Reserva publica: exige DNI? | **Solo DNI** (validacion argentina; extranjeros sin DNI quedan fuera del MVP). |
+| Cancelacion con menos de 24 h | **Bloquear** (alineado con RN-AG-08). |
+| Datos minimos de la ficha clinica | **Solo datos basicos** (nombre, DNI, contacto); la parte clinica queda post-MVP. |
+| Se conservan turnos cancelados? | **Si, conservar** para auditoria/reportes. |
+
+### Prioridad Baja
+
+| Pregunta | Resolucion |
+|---|---|
+| Recordatorio de 24 h y 2 h | **Fijo** (no configurable en el MVP). |
+| Exportar datos de pacientes (CSV/PDF) | **No en MVP** (post-MVP). |
+| Feriados nacionales automaticos | **No, manual**: se cargan como bloqueos de agenda. |
+| Etapa 7 (Engram) sin CLI | **Omitir en esta entrega**: se documenta como limitacion. |
+
+### Inconsistencias ya confirmadas (sin cambios)
+
+- IN-02 (sena online vs. sin servicios pagos): confirmada - sena manual en recepcion; cobro online post-MVP (DD-05).
+- IN-03 (WhatsApp vs. servicio pago): confirmada - NotificationPort con adaptador simulado; email es el canal activo (DD-04).
+- IN-05 (MVP amplio vs. un solo change): confirmada - la entrega implementa un unico change (C-04); el MVP describe el producto.
+- IN-06 (ranking del Discovery): confirmada - se compite por confiabilidad de agenda y transparencia.
+
+### Datos no evidenciados del Discovery (NE-01...NE-08)
+
+Quedan como **pendientes de verificacion** (precios de competidores, vigencia ReNaPDiS, distribuidor Eaglesoft). No bloquean la implementacion del MVP; se resuelven al cerrar el informe de discovery.
