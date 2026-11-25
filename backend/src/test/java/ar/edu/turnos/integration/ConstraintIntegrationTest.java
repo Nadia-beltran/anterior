@@ -185,11 +185,14 @@ class ConstraintIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void auditTimestampsPopulated() {
-        Instant before = java.time.Instant.now();
-        // insert clinic already has timestamps; update
+        // No hay trigger en la BD: la auditoria la hace JPA (ver AuditMixinIntegrationTest).
+        // Un UPDATE por SQL no debe dejar los timestamps nulos ni invertidos.
         jdbc.update("UPDATE clinic SET name=? WHERE id=?", "C2", clinicId);
+        java.sql.Timestamp created = jdbc.queryForObject("SELECT created_at FROM clinic WHERE id=?", java.sql.Timestamp.class, clinicId);
         java.sql.Timestamp updated = jdbc.queryForObject("SELECT updated_at FROM clinic WHERE id=?", java.sql.Timestamp.class, clinicId);
-        org.junit.jupiter.api.Assertions.assertTrue(updated.toInstant().compareTo(before) >= 0);
+        org.junit.jupiter.api.Assertions.assertNotNull(created);
+        org.junit.jupiter.api.Assertions.assertNotNull(updated);
+        org.junit.jupiter.api.Assertions.assertFalse(updated.toInstant().isBefore(created.toInstant()));
     }
 
     @Test
