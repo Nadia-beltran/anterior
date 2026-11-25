@@ -45,4 +45,5 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    systemProperty 'user.timezone', 'America/Argentina/Buenos_Aires'
 }
