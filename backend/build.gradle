@@ -7,6 +7,10 @@ plugins {
 group = 'ar.edu.turnos'
 version = '0.1.0-SNAPSHOT'
 
+// Docker Engine 29 exige API >= 1.44; Testcontainers 1.19.x (docker-java 3.3.x)
+// negocia por defecto 1.32 y el daemon rechaza la conexion.
+ext['testcontainers.version'] = '1.21.4'
+
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
