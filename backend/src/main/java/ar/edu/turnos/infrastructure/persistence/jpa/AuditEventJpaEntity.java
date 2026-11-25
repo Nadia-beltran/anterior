@@ -2,6 +2,8 @@ package ar.edu.turnos.infrastructure.persistence.jpa;
 
 import ar.edu.turnos.domain.model.AuditAction;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -29,9 +31,11 @@ public class AuditEventJpaEntity {
     @Column(name = "actor_id")
     private UUID actorId;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "before_json", columnDefinition = "jsonb")
     private String beforeJson;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "after_json", columnDefinition = "jsonb")
     private String afterJson;
 
