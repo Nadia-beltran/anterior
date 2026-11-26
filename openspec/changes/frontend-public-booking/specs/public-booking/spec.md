@@ -36,12 +36,12 @@ La interfaz SHALL tomar el nombre, la zona horaria y la antelación mínima de c
 
 ### Requirement: Slots come exclusively from the canonical availability endpoint
 
-Los horarios SHALL provenir exclusivamente de `GET /api/public/availability?serviceId=&professionalId=&from=&to=` y SHALL mostrarse como rangos `startAt`/`endAt` en la zona horaria de la clínica. La interfaz SHALL NO ofrecer sillones ni usar la ruta alternativa `GET /api/public/clinics/{slug}/availability`.
+Los horarios SHALL provenir exclusivamente de `GET /api/public/availability?serviceId=&professionalId=&from=&to=` y su respuesta SHALL leerse como `{ timezone, slots[{ startAt, endAt, startLocal, endLocal }] }`. La interfaz SHALL mostrar `startLocal`/`endLocal` (o formatear `startAt`/`endAt` en `timezone`), sin asumir una lista plana de rangos. La interfaz SHALL NO ofrecer sillones ni usar la ruta alternativa `GET /api/public/clinics/{slug}/availability`.
 
 #### Scenario: Free ranges are offered after choosing service and professional
 - **GIVEN** (DADO) que la prestación "Limpieza" y la "Dra. Ana Prueba" están seleccionadas
 - **WHEN** (CUANDO) el paciente llega al paso de horario
-- **THEN** (ENTONCES) se consulta `GET /api/public/availability` con `serviceId`, `professionalId`, `from` y `to`, y se muestran solo los rangos `startAt`/`endAt` devueltos, como `mié 2 dic, 10:30`
+- **THEN** (ENTONCES) se consulta `GET /api/public/availability` con `serviceId`, `professionalId`, `from` y `to`, y se muestran solo los `slots` devueltos, con `startLocal`/`endLocal` (o `startAt`/`endAt` formateados en `timezone`), como `mié 2 dic, 10:30`
 
 #### Scenario: Excessive range is explained without calculating slots
 - **GIVEN** (DADO) que el paciente pide un rango mayor a 31 días y la API responde `400`
@@ -49,7 +49,7 @@ Los horarios SHALL provenir exclusivamente de `GET /api/public/availability?serv
 - **THEN** (ENTONCES) se muestra un mensaje textual con el motivo y no se inventan horarios
 
 #### Scenario: Empty availability has an explicit state
-- **GIVEN** (DADO) que la API devuelve una lista de horarios vacía para la combinación elegida
+- **GIVEN** (DADO) que la API devuelve `slots: []` para la combinación elegida
 - **WHEN** (CUANDO) se renderiza el paso de horario
 - **THEN** (ENTONCES) se indica con texto que no hay horarios libres y se ofrece cambiar prestación, profesional o rango
 
@@ -102,20 +102,20 @@ Ante un `201`, la interfaz SHALL mostrar la confirmación con el código de gest
 
 ### Requirement: Conflict responses offer only API-provided alternatives
 
-Si `POST /api/public/appointments` responde `409`, la interfaz SHALL mostrar el conflicto en texto claro y hasta 3 alternativas devueltas por la API, sin inventar horarios. Si la lista viene vacía, SHALL ofrecer volver a elegir horario.
+Si `POST /api/public/appointments` responde `409`, la interfaz SHALL mostrar el conflicto en texto claro y hasta 3 elementos de `alternatives` devueltos por la API, cada uno con la forma `{ startAt, endAt, startLocal, endLocal }`, mostrando `startLocal`/`endLocal` y sin inventar horarios. Si `alternatives` está vacía, SHALL ofrecer volver a elegir horario.
 
 #### Scenario: Conflict with three alternatives
-- **GIVEN** (DADO) que el horario `mié 2 dic, 10:30` se ocupó entre la consulta y la confirmación y la API devuelve 3 alternativas
+- **GIVEN** (DADO) que el horario `mié 2 dic, 10:30` se ocupó entre la consulta y la confirmación y la API devuelve `alternatives` con 3 slots `{ startAt, endAt, startLocal, endLocal }`
 - **WHEN** (CUANDO) la interfaz recibe el `409`
-- **THEN** (ENTONCES) muestra "Ese horario se acaba de ocupar. Elegí otro de los disponibles." y exactamente esas 3 alternativas como opciones
+- **THEN** (ENTONCES) muestra "Ese horario se acaba de ocupar. Elegí otro de los disponibles." y exactamente esas 3 alternativas como opciones, mostrando sus `startLocal`/`endLocal`
 
 #### Scenario: Fewer than three alternatives
-- **GIVEN** (DADO) que la API devuelve solo 2 alternativas en el `409`
+- **GIVEN** (DADO) que la API devuelve `alternatives` con solo 2 slots con esa misma forma de slot
 - **WHEN** (CUANDO) se renderiza el conflicto
-- **THEN** (ENTONCES) se muestran esas 2 alternativas y ninguna otra
+- **THEN** (ENTONCES) se muestran esas 2 alternativas, con sus `startLocal`/`endLocal`, y ninguna otra
 
 #### Scenario: Conflict with no alternatives returns to slot selection
-- **GIVEN** (DADO) que la API devuelve `409` con la lista de alternativas vacía
+- **GIVEN** (DADO) que la API devuelve `409` con `alternatives: []`
 - **WHEN** (CUANDO) se renderiza el conflicto
 - **THEN** (ENTONCES) se explica que no hay horarios alternativos y se ofrece volver a elegir horario, sin mostrar opciones inventadas
 
@@ -181,9 +181,9 @@ La interfaz SHALL reprogramar con `POST /api/public/appointments/{managementCode
 - **THEN** (ENTONCES) se muestra el nuevo horario y el mismo código sigue sirviendo para consultar, cancelar y reprogramar
 
 #### Scenario: Occupied destination leaves the original intact
-- **GIVEN** (DADO) que el destino elegido fue ocupado y la API responde `409`
+- **GIVEN** (DADO) que el destino elegido fue ocupado y la API responde `409` con `alternatives` con forma `{ startAt, endAt, startLocal, endLocal }`
 - **WHEN** (CUANDO) la interfaz procesa la respuesta
-- **THEN** (ENTONCES) se muestran las alternativas recibidas y el turno original conserva su horario anterior en pantalla
+- **THEN** (ENTONCES) se muestran las alternativas recibidas desde `startLocal`/`endLocal` y el turno original conserva su horario anterior en pantalla
 
 #### Scenario: Reschedule outside the allowed window is rejected
 - **GIVEN** (DADO) un turno con código `K7R2M9Q4XZ` y un nuevo horario elegido desde disponibilidad, pero la reprogramación está fuera de plazo y la API responde `422`
@@ -197,7 +197,7 @@ La interfaz SHALL mostrar únicamente los datos del turno reservado o consultado
 #### Scenario: Extra patient fields in availability are ignored
 - **GIVEN** (DADO) que una respuesta de `GET /api/public/availability` incluye campos inesperados con datos de pacientes ficticios ajenos
 - **WHEN** (CUANDO) se renderiza el paso de horario
-- **THEN** (ENTONCES) solo se muestran las horas `startAt`/`endAt` y no aparece ningún nombre, DNI ni contacto
+- **THEN** (ENTONCES) solo se muestran `startLocal`/`endLocal` de `slots` (o `startAt`/`endAt` formateados en `timezone`) y no aparece ningún nombre, DNI ni contacto
 
 #### Scenario: Lookup shows only the requested appointment
 - **GIVEN** (DADO) que una respuesta de consulta por código incluye datos de otro turno
