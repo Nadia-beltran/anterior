@@ -8,8 +8,12 @@ public enum AppointmentStatus {
     CANCELLED,
     NO_SHOW;
 
-    /** Estados que participan de las constraints de exclusión de la base (V1__init.sql). */
+    /** Estados de un turno pendiente o en atención. */
     public boolean isActive() {
         return this == SCHEDULED || this == CONFIRMED || this == IN_PROGRESS;
+    }
+
+    public boolean occupiesSlot() {
+        return isActive() || this == NO_SHOW;
     }
 }

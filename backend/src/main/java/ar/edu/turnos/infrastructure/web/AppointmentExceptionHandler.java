@@ -1,5 +1,6 @@
 package ar.edu.turnos.infrastructure.web;
 
+import ar.edu.turnos.application.exception.AppointmentNotFoundException;
 import ar.edu.turnos.application.exception.BusinessRuleException;
 import ar.edu.turnos.application.exception.ConcurrencyConflictException;
 import ar.edu.turnos.application.exception.InvalidRequestException;
@@ -56,6 +57,12 @@ public class AppointmentExceptionHandler {
     @ExceptionHandler(UnauthenticatedException.class)
     ResponseEntity<ProblemDetail> unauthenticated(UnauthenticatedException ex) {
         return problem(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Identidad requerida.", ex.getMessage());
+    }
+
+    @ExceptionHandler(AppointmentNotFoundException.class)
+    ResponseEntity<ProblemDetail> appointmentNotFound() {
+        return problem(HttpStatus.NOT_FOUND, "APPOINTMENT_NOT_FOUND", "Turno no encontrado.",
+                "El turno solicitado no está disponible.");
     }
 
     private ResponseEntity<ProblemDetail> problem(HttpStatus estado, String codigo, String titulo, String detalle) {

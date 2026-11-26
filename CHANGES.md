@@ -219,7 +219,7 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Canal público)     │ m3 (Reprog./Gest
 ---
 
 ### [C-05] `appointment-lifecycle`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` implementado, con validación pendiente. Ver [handoff](knowledge-base/entrega/C-05.md).
 - **Resultado**: Cancelar dentro de las 24 h responde `422`; cancelar fuera de plazo libera el horario; `CANCELLED → COMPLETED` responde `422`.
 - **Scope**: Máquina de estados del turno, cancelación y ausencias
   - Transiciones válidas: `SCHEDULED → CONFIRMED → IN_PROGRESS → COMPLETED`; desde `SCHEDULED` o `CONFIRMED` a `CANCELLED` o `NO_SHOW`; `COMPLETED` y `CANCELLED` finales (RN-TU-01)
