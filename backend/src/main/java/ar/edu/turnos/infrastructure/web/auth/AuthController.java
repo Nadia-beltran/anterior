@@ -65,13 +65,19 @@ public class AuthController {
 
     @ExceptionHandler(UnauthenticatedException.class)
     ProblemDetail unauthorized() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
+        return problem(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Credenciales inválidas");
     }
 
     @ExceptionHandler(LoginAttempts.LimitExceeded.class)
     ProblemDetail rateLimited() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
+        return problem(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED",
                 "Límite de intentos de inicio de sesión alcanzado");
+    }
+
+    private ProblemDetail problem(HttpStatus status, String code, String detail) {
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(status, detail);
+        body.setProperty("code", code);
+        return body;
     }
 
     private ResponseEntity<AccessResponse> tokenResponse(StaffSessions.Tokens tokens, HttpServletRequest request) {

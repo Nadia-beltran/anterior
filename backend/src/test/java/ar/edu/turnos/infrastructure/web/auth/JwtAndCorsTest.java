@@ -51,10 +51,16 @@ class JwtAndCorsTest {
     }
 
     @Test
-    void corsDeniegaSinOrigenConfiguradoYFueraDeDev() throws Exception {
-        assertThat(cors("OPTIONS", "http://localhost:5173", "dev", "").getStatus()).isEqualTo(403);
-        assertThat(cors("POST", "http://localhost:5173", "prod", "http://localhost:5173")
-                .getStatus()).isEqualTo(403);
+    void corsNoRegistraFuenteSinOrigenConfiguradoNiFueraDeDev() throws Exception {
+        var dev = new MockEnvironment();
+        dev.setActiveProfiles("dev");
+        assertThat(config.staffCors(dev, "")).isNull();
+        var prod = new MockEnvironment();
+        prod.setActiveProfiles("prod");
+        assertThat(config.staffCors(prod, "http://localhost:5173")).isNull();
+        var sinFuente = cors("POST", "http://localhost:5174", "prod", "http://localhost:5173");
+        assertThat(sinFuente.getStatus()).isEqualTo(200);
+        assertThat(sinFuente.getHeader("Access-Control-Allow-Origin")).isNull();
     }
 
     private MockHttpServletResponse cors(String method, String origin, String profile, String configured)
@@ -70,7 +76,9 @@ class JwtAndCorsTest {
         }
         var response = new MockHttpServletResponse();
         var source = config.staffCors(env, configured);
-        new DefaultCorsProcessor().processRequest(source.getCorsConfiguration(request), request, response);
+        if (source != null) {
+            new DefaultCorsProcessor().processRequest(source.getCorsConfiguration(request), request, response);
+        }
         return response;
     }
 }
