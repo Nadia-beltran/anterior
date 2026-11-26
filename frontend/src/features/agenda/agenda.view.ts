@@ -1,30 +1,55 @@
 import { request } from '../../shared/api/http';
-import { groupByProfessional, filterCancelled } from './agenda.logic';
+import { emptyState, errorState, loadingState } from '../../shared/ui/states';
+import { filterCancelled } from './agenda.logic';
+import type { AgendaResponse, ProfessionalAgenda } from './agenda.types';
+
+const AGENDA_PATH = '/api/agenda?from=&to=';
+
+function visibleAppointments(group: ProfessionalAgenda) {
+  const candidates = group.appointments.map((appointment) => ({
+    id: appointment.id,
+    professionalId: group.professionalId,
+    chairId: appointment.chairId,
+    startAt: appointment.startAt,
+    endAt: appointment.endAt,
+    status: appointment.status.toLowerCase(),
+  }));
+  const visibleIds = new Set(filterCancelled(candidates).map((candidate) => candidate.id));
+  return group.appointments.filter((appointment) => visibleIds.has(appointment.id));
+}
 
 export async function renderAgenda(container: HTMLElement): Promise<void> {
-  container.innerHTML = '<p>Cargando agenda…</p>';
+  container.replaceChildren(loadingState('Cargando agenda…'));
   try {
-    const data = await request<any[]>('/api/agenda?from=&to=');
-    const items = filterCancelled(data ?? []);
-    const groups = groupByProfessional(items as any);
-    container.innerHTML = '';
+    const data = await request<AgendaResponse>(AGENDA_PATH);
+    if (data.groups.length === 0) {
+      container.replaceChildren(emptyState('Sin turnos para el período'));
+      return;
+    }
+
     const root = document.createElement('div');
     root.className = 'agenda';
-    for (const [prof, appts] of Object.entries(groups)) {
+    for (const group of data.groups) {
       const section = document.createElement('section');
-      const h = document.createElement('h3');
-      h.textContent = `Profesional ${prof}`;
-      section.appendChild(h);
-      for (const a of appts) {
+      const heading = document.createElement('h3');
+      heading.textContent = `Profesional ${group.professionalId}`;
+      section.appendChild(heading);
+
+      for (const appointment of visibleAppointments(group)) {
         const row = document.createElement('div');
         row.className = 'agenda-row';
-        row.textContent = `${a.startAt} – ${a.endAt} (sillón ${a.chairId})`;
+        row.textContent = `${appointment.startLocal} – ${appointment.endLocal} · Sillón ${appointment.chairId} · Paciente ${appointment.patientId}`;
+        const badge = document.createElement('span');
+        badge.className = 'agenda-status';
+        badge.dataset.status = appointment.status;
+        badge.textContent = appointment.status;
+        row.appendChild(badge);
         section.appendChild(row);
       }
       root.appendChild(section);
     }
-    container.appendChild(root);
-  } catch (e) {
-    container.innerHTML = '<p>Error al cargar agenda</p>';
+    container.replaceChildren(root);
+  } catch {
+    container.replaceChildren(errorState('No se pudo cargar la agenda. Intente nuevamente.'));
   }
 }
