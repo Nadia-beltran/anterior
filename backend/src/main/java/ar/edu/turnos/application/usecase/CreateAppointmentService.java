@@ -28,6 +28,7 @@ import ar.edu.turnos.domain.port.ServiceRepository;
 import ar.edu.turnos.domain.port.WorkingHoursRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.CannotAcquireLockException;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -109,6 +110,9 @@ public class CreateAppointmentService {
             appointments.flush();
         } catch (DataIntegrityViolationException ex) {
             throw traducirSiSolapamiento(ex);
+        } catch (CannotAcquireLockException ex) {
+            throw new ConcurrencyConflictException(
+                    "Conflicto de agenda: reintente con otro horario.");
         }
 
         AuditEvent evento = new AuditEvent();
