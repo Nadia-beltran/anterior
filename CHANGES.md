@@ -183,7 +183,7 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Canal público)     │ m3 (Reprog./Gest
 ---
 
 ### [C-04] `appointment-core` ← **change de la entrega OPSX**
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` completado (sin commit; ver evidencia abajo)
 - **Resultado**: Dos solicitudes concurrentes al mismo horario producen un `201` y un `409`; un turno que empieza al terminar otro se acepta; superponer por profesional o por sillón se rechaza.
 - **Scope**: Creación de turnos con prevención de solapamiento por profesional y por sillón — el caso con las reglas verificables del MVP
   - Modelo `Appointment` (`startAt`, `endAt`, `status`, `origin`, `version` para bloqueo optimista, `serviceId`, `professionalId`, `chairId`, `patientId`)
@@ -208,6 +208,13 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Canal público)     │ m3 (Reprog./Gest
   - `knowledge-base/04_modelo_de_datos.md` §Entidades (Appointment)
   - `knowledge-base/08_arquitectura_propuesta.md` §Seguridad (restricción de exclusión)
   - `knowledge-base/09_decisiones_y_supuestos.md` §DD-06 (doble defensa)
+- **Evidencia de ejecución (2026-11-25)**:
+  - `openspec instructions apply --change appointment-core --json`: 28/28 tareas marcadas, `state: ready`.
+  - `./gradlew test --offline --rerun-tasks`: **28 suites, 110 tests, 0 failures, 0 errors, 0 skipped** (revalidación final tras los arreglos del review pre-commit).
+  - Tests por capa ejecutados individualmente en modo Strict TDD (RED → GREEN → TRIANGULATE): `AgendaPolicyTest`, `AppointmentQueryIntegrationTest`, `AppointmentExclusionIntegrationTest`, `CreateAppointmentServiceIntegrationTest`, `CreateAppointmentConcurrencyIntegrationTest`, `CreateAppointmentApiIntegrationTest`, `AppointmentErrorHandlingIntegrationTest`, `AppointmentExceptionHandlerTest`, `ListAppointmentsApiIntegrationTest`, `AgendaApiIntegrationTest`, `AvailabilityApiIntegrationTest`, `DentistIsolationApiIntegrationTest`, `CrossClinicResourceApiIntegrationTest`, `CreateAppointmentIntegrityViolationIntegrationTest`, `CreateAppointmentIntegrityTranslationTest`.
+  - Sin migraciones Flyway nuevas (`V1__init.sql` sin cambios) y sin `./gradlew build`.
+  - Handoff C-03: `knowledge-base/entrega/C-04.md`.
+  - Sin commit, push ni PR (working tree con cambios locales).
 
 ---
 
