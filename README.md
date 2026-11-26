@@ -29,6 +29,9 @@ docker compose up -d
 
 ### Backend
 
+Definí `JWT_SECRET` en el entorno con al menos 32 bytes aleatorios codificados en Base64.
+En C-03 el JWT de acceso vence a los **15 minutos (900 segundos)**. `JWT_ACCESS_TTL` todavía no es configurable.
+
 ```bash
 cd backend
 ./gradlew bootRun
@@ -45,6 +48,16 @@ npm run build
 ```
 
 Los estáticos se emiten a `backend/src/main/resources/static/`.
+
+Para ejecutar Vite por separado en desarrollo, definí `VITE_API_ORIGIN` en la terminal que ejecuta `npm run dev` desde `frontend/`. Por ejemplo, en PowerShell:
+
+```powershell
+cd frontend
+$env:VITE_API_ORIGIN = 'http://localhost:8080'
+npm run dev
+```
+
+Definí `CORS_ORIGIN=http://localhost:5173` en el entorno del backend. Usá el mismo hostname en ambos orígenes para el flujo de cookies por HTTP local. El `.env.example` de la raíz sirve como referencia.
 
 ## CI
 

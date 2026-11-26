@@ -47,7 +47,7 @@ public class DevDataSeeder implements ApplicationRunner {
             return;
         }
 
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
         Clinic clinic = new Clinic();
         clinic.setName("Clínica Demo");
