@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
@@ -35,12 +36,14 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @AutoConfigureMockMvc
-@Import({FixedClockTestConfig.class, AuthAppointmentIntegrationTest.DentistProbe.class})
+@Import({FixedClockTestConfig.class, AuthAppointmentIntegrationTest.DentistProbe.class,
+        AuthAppointmentIntegrationTest.PublicProbe.class})
 class AuthAppointmentIntegrationTest extends AbstractIntegrationTest {
     private static final Instant START = Instant.parse("2030-06-03T13:00:00Z");
     private static final String PASSWORD = "clave-ficticia";
@@ -93,12 +96,24 @@ class AuthAppointmentIntegrationTest extends AbstractIntegrationTest {
     void dentistaSinBearerRecibe401() throws Exception {
         login();
         mvc.perform(post("/api/appointments").contentType(APPLICATION_JSON).content(turno(professional)))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+    }
+
+    @Test
+    void rutasPublicasNoExigenAuthYOtrasSi() throws Exception {
+        mvc.perform(get("/api/health")).andExpect(status().isOk());
+        mvc.perform(get("/api/public/ping")).andExpect(status().isOk()).andExpect(content().string("publico"));
+        mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/appointments")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/public/reserva")).andExpect(status().isOk()).andExpect(content().string("publico-post"));
+        mvc.perform(get("/api/test/dentist")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void loginValidaCredencialesYAsociacionProfesional() throws Exception {
-        loginPara(UUID.randomUUID(), PASSWORD).andExpect(status().isUnauthorized());
+        loginPara(UUID.randomUUID(), PASSWORD).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
         loginPara(dentist, "clave-equivocada").andExpect(status().isUnauthorized());
         jdbc.update("UPDATE app_user SET active = false WHERE id = ?", dentist);
         loginPara(dentist, PASSWORD).andExpect(status().isUnauthorized());
@@ -113,7 +128,8 @@ class AuthAppointmentIntegrationTest extends AbstractIntegrationTest {
         for (int attempt = 0; attempt < 5; attempt++) {
             loginPara(unknown, PASSWORD).andExpect(status().isUnauthorized());
         }
-        loginPara(unknown, PASSWORD).andExpect(status().isTooManyRequests());
+        loginPara(unknown, PASSWORD).andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
     }
 
     @Test
@@ -184,7 +200,8 @@ class AuthAppointmentIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void rechazaRefreshAusenteYVencido() throws Exception {
-        mvc.perform(post("/api/auth/refresh")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/refresh")).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
         var cookie = loginPara(dentist, PASSWORD).andExpect(status().isOk())
                 .andReturn().getResponse().getCookie("refresh_token");
         jdbc.update("UPDATE auth_refresh_session SET expires_at = expires_at - INTERVAL '7 days' WHERE user_id = ?",
@@ -242,6 +259,20 @@ class AuthAppointmentIntegrationTest extends AbstractIntegrationTest {
         @PreAuthorize("hasRole('DENTIST')")
         public String dentistOnly() {
             return "ok";
+        }
+    }
+
+    @RestController
+    @TestComponent
+    static class PublicProbe {
+        @GetMapping("/api/public/ping")
+        public String ping() {
+            return "publico";
+        }
+
+        @PostMapping("/api/public/reserva")
+        public String reserva() {
+            return "publico-post";
         }
     }
 }

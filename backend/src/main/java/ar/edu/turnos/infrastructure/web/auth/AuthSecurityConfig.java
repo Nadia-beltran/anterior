@@ -42,7 +42,7 @@ import java.util.Objects;
 public class AuthSecurityConfig {
     @Bean
     SecurityFilterChain staffSecurity(HttpSecurity http, JwtStaffAuthentication jwt,
-            UrlBasedCorsConfigurationSource staffCors) throws Exception {
+            Environment environment, @Value("${CORS_ORIGIN:}") String origin) throws Exception {
         AuthenticationEntryPoint unauthorized = (req, res, ex) -> {
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             res.setHeader("WWW-Authenticate", "Bearer");
@@ -51,15 +51,24 @@ public class AuthSecurityConfig {
                     {"status":401,"title":"No autenticado","detail":"Se requiere una identidad de staff válida","code":"UNAUTHENTICATED"}
                     """);
         };
+        // Solo se registra CORS cuando hay un origen exacto de desarrollo: en producción
+        // frontend y API comparten origen, y una configuración vacía provocaría 403 en POST
+        // same-origin detrás de un proxy TLS que no reenvía X-Forwarded-Proto.
+        UrlBasedCorsConfigurationSource corsSource = staffCors(environment, origin);
+        if (corsSource != null) {
+            http.cors(cors -> cors.configurationSource(corsSource));
+        }
         return http
-                .cors(cors -> cors.configurationSource(staffCors))
-                // Las operaciones con cookie se limitan a POST y el filtro CORS valida su origen.
+                // JWT en Authorization: no se envía automáticamente en otra página. El refresh
+                // viaja en cookie HttpOnly con SameSite=Lax y Path=/api/auth, y su origen se
+                // valida con CORS solo en desarrollo; por eso CSRF no aporta protección aquí.
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout")
                                 .permitAll()
+                        .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/**").hasAnyRole("RECEPTION", "DENTIST")
                         .anyRequest().permitAll())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized))
@@ -68,18 +77,18 @@ public class AuthSecurityConfig {
                 .build();
     }
 
-    @Bean
-    UrlBasedCorsConfigurationSource staffCors(Environment environment, @Value("${CORS_ORIGIN:}") String origin) {
-        var cors = new CorsConfiguration();
-        if (environment.acceptsProfiles(Profiles.of("dev")) && !origin.isBlank()) {
-            if (!origin.matches("https?://(?:[a-zA-Z0-9.-]+|\\[[0-9a-fA-F:]+\\])(?::[0-9]{1,5})?")) {
-                throw new IllegalArgumentException("CORS_ORIGIN debe ser un origen HTTP exacto");
-            }
-            cors.setAllowedOrigins(List.of(origin));
-            cors.setAllowedMethods(List.of("GET", "POST"));
-            cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-            cors.setAllowCredentials(true);
+    UrlBasedCorsConfigurationSource staffCors(Environment environment, String origin) {
+        if (!environment.acceptsProfiles(Profiles.of("dev")) || origin.isBlank()) {
+            return null;
         }
+        if (!origin.matches("https?://(?:[a-zA-Z0-9.-]+|\\[[0-9a-fA-F:]+\\])(?::[0-9]{1,5})?")) {
+            throw new IllegalArgumentException("CORS_ORIGIN debe ser un origen HTTP exacto");
+        }
+        var cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of(origin));
+        cors.setAllowedMethods(List.of("GET", "POST"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        cors.setAllowCredentials(true);
         var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", cors);
         return source;
