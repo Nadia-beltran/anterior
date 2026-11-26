@@ -1,3 +1,5 @@
+import { redirectToLogin, rememberReturnPath, requireSession } from '../guards/sessionGuard';
+
 export type RouteHandler = (container: HTMLElement) => void | Promise<void>;
 
 export interface Route {
@@ -27,6 +29,11 @@ export class Router {
     const path = window.location.pathname;
     const route = this.routes.find((r) => r.path === path) ?? this.routes.find((r) => r.path === '*');
     if (!route) return;
+    if (route.protected && !(await requireSession())) {
+      rememberReturnPath(path);
+      redirectToLogin();
+      return;
+    }
     this.container.innerHTML = '';
     await route.handler(this.container);
   }
