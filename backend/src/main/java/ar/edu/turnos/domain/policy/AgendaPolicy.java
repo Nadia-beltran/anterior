@@ -52,7 +52,7 @@ public final class AgendaPolicy {
                                       java.util.function.Predicate<Appointment> sameResource) {
         return existing.stream()
                 .filter(Objects::nonNull)
-                .filter(a -> a.getStatus() != null && a.getStatus().isActive())
+                .filter(a -> a.getStatus() != null && a.getStatus().occupiesSlot())
                 .filter(a -> clinicId.equals(a.getClinicId()))
                 .filter(sameResource)
                 .anyMatch(a -> overlaps(startAt, endAt, a.getStartAt(), a.getEndAt()));

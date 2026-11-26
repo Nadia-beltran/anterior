@@ -9,13 +9,16 @@ import ar.edu.turnos.infrastructure.persistence.repository.AppointmentJpaReposit
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
-import java.util.EnumSet;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public class AppointmentRepositoryAdapter implements AppointmentRepository {
+    private static final List<AppointmentStatus> OCCUPYING_STATUSES = Arrays.stream(AppointmentStatus.values())
+            .filter(AppointmentStatus::occupiesSlot)
+            .toList();
     private final AppointmentJpaRepository jpa;
     public AppointmentRepositoryAdapter(AppointmentJpaRepository jpa) { this.jpa = jpa; }
 
@@ -33,20 +36,18 @@ public class AppointmentRepositoryAdapter implements AppointmentRepository {
     @Override
     public List<Appointment> findActiveOverlapping(UUID clinicId, UUID professionalId, UUID chairId,
                                                    Instant startAt, Instant endAt) {
-        var activos = EnumSet.of(AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED,
-                AppointmentStatus.IN_PROGRESS);
         List<AppointmentJpaEntity> encontrados;
         if (professionalId != null && chairId != null) {
             encontrados = jpa.findActiveOverlappingProfessionalAndChair(
-                    clinicId, professionalId, chairId, startAt, endAt, activos);
+                    clinicId, professionalId, chairId, startAt, endAt, OCCUPYING_STATUSES);
         } else if (professionalId != null) {
             encontrados = jpa.findActiveOverlappingProfessional(
-                    clinicId, professionalId, startAt, endAt, activos);
+                    clinicId, professionalId, startAt, endAt, OCCUPYING_STATUSES);
         } else if (chairId != null) {
             encontrados = jpa.findActiveOverlappingChair(
-                    clinicId, chairId, startAt, endAt, activos);
+                    clinicId, chairId, startAt, endAt, OCCUPYING_STATUSES);
         } else {
-            encontrados = jpa.findActiveOverlappingClinic(clinicId, startAt, endAt, activos);
+            encontrados = jpa.findActiveOverlappingClinic(clinicId, startAt, endAt, OCCUPYING_STATUSES);
         }
         return encontrados.stream().map(AppointmentMapper::toDomain).toList();
     }

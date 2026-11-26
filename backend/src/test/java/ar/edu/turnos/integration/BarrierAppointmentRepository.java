@@ -22,6 +22,7 @@ public class BarrierAppointmentRepository implements AppointmentRepository {
     private final AppointmentRepository delegate;
 
     private static volatile CyclicBarrier barrier;
+    private static volatile AppointmentRead appointmentRead;
 
     public BarrierAppointmentRepository(AppointmentRepositoryAdapter delegate) {
         this.delegate = delegate;
@@ -33,6 +34,11 @@ public class BarrierAppointmentRepository implements AppointmentRepository {
 
     public static void desactivar() {
         barrier = null;
+        appointmentRead = null;
+    }
+
+    public static void sincronizarDosLecturasDe(UUID appointmentId) {
+        appointmentRead = new AppointmentRead(appointmentId, new CyclicBarrier(2, () -> appointmentRead = null));
     }
 
     private void esperar() {
@@ -40,6 +46,10 @@ public class BarrierAppointmentRepository implements AppointmentRepository {
         if (actual == null) {
             return;
         }
+        await(actual);
+    }
+
+    private static void await(CyclicBarrier actual) {
         try {
             actual.await(30, TimeUnit.SECONDS);
         } catch (InterruptedException ex) {
@@ -62,8 +72,15 @@ public class BarrierAppointmentRepository implements AppointmentRepository {
 
     @Override
     public Optional<Appointment> findById(UUID id) {
-        return delegate.findById(id);
+        var appointment = delegate.findById(id);
+        var read = appointmentRead;
+        if (read != null && read.id().equals(id)) {
+            await(read.barrier());
+        }
+        return appointment;
     }
+
+    private record AppointmentRead(UUID id, CyclicBarrier barrier) {}
 
     @Override
     public Appointment save(Appointment entity) {

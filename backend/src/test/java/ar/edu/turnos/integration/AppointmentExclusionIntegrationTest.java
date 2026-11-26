@@ -45,7 +45,7 @@ class AppointmentExclusionIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void lasRestriccionesDeExclusionExistenEnV1() {
+    void lasRestriccionesDeExclusionIncluyenAusencias() {
         var definiciones = jdbc.queryForList("""
                 SELECT conname, pg_get_constraintdef(oid) AS definition
                 FROM pg_constraint
@@ -55,9 +55,11 @@ class AppointmentExclusionIntegrationTest extends AbstractIntegrationTest {
 
         assertEquals(2, definiciones.size());
         assertTrue(definiciones.stream().anyMatch(f -> "no_overlap_professional".equals(f.get("conname"))
-                && String.valueOf(f.get("definition")).contains("tstzrange(start_at, end_at)")));
+                && String.valueOf(f.get("definition")).contains("tstzrange(start_at, end_at)")
+                && String.valueOf(f.get("definition")).contains("NO_SHOW")));
         assertTrue(definiciones.stream().anyMatch(f -> "no_overlap_chair".equals(f.get("conname"))
-                && String.valueOf(f.get("definition")).contains("tstzrange(start_at, end_at)")));
+                && String.valueOf(f.get("definition")).contains("tstzrange(start_at, end_at)")
+                && String.valueOf(f.get("definition")).contains("NO_SHOW")));
     }
 
     @Test
@@ -83,8 +85,8 @@ class AppointmentExclusionIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void predicadoRechazaSolapamientoSoloParaEstadosActivos() {
-        for (String estadoActivo : List.of("SCHEDULED", "CONFIRMED", "IN_PROGRESS")) {
+    void predicadoRechazaSolapamientoParaEstadosQueOcupan() {
+        for (String estadoActivo : List.of("SCHEDULED", "CONFIRMED", "IN_PROGRESS", "NO_SHOW")) {
             UUID clinica = TestData.clinic(jdbc);
             UUID profesional = TestData.professional(jdbc, clinica);
             UUID sillon = TestData.chair(jdbc, clinica);
@@ -101,8 +103,8 @@ class AppointmentExclusionIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void estadosInactivosNoActivanLaRestriccion() {
-        for (String estadoInactivo : List.of("COMPLETED", "CANCELLED", "NO_SHOW")) {
+    void estadosQueLiberanElHorarioNoActivanLaRestriccion() {
+        for (String estadoInactivo : List.of("COMPLETED", "CANCELLED")) {
             TestData.appointment(jdbc, clinicId, professionalA, chairA, patientId, serviceId,
                     DIEZ, DIEZ_Y_MEDIA, AppointmentStatus.valueOf(estadoInactivo));
         }
