@@ -1,6 +1,12 @@
-// Punto de entrada del frontend (placeholder).
-// La UI funcional se implementa en los changes C-19 a C-24.
+import './shared/layout/layout';
+import { Router } from './shared/router/router';
+import { renderLayout } from './shared/layout/layout';
+
 const app = document.getElementById('app');
 if (app) {
-  app.textContent = 'Turnos Odontología — scaffolding';
+  const content = renderLayout(app);
+  const router = new Router(content);
+  router.add({ path: '/', handler: (c) => { c.textContent = 'Inicio'; }, protected: true });
+  router.add({ path: '/login', handler: (c) => { c.textContent = 'Login'; } });
+  router.start();
 }

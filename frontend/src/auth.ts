@@ -1,7 +1,6 @@
-export interface AccessResponse {
-  accessToken: string;
-  expiresIn: number;
-}
+import { type AccessResponse } from './shared/auth/session';
+
+export type { AccessResponse };
 
 async function sessionRequest(
   operation: 'login' | 'refresh' | 'logout',

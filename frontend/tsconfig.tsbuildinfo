@@ -1,1 +1,1 @@
-{"root":["./src/main.ts"],"version":"5.9.3"}
+{"root":["./src/auth.ts","./src/main.ts","./src/shared/api/http.ts","./src/shared/api/problem.test.ts","./src/shared/api/problem.ts","./src/shared/auth/session.test.ts","./src/shared/auth/session.ts","./src/shared/formatters/date.test.ts","./src/shared/formatters/date.ts","./src/shared/formatters/money.test.ts","./src/shared/formatters/money.ts","./src/shared/guards/sessionguard.ts","./src/shared/layout/layout.ts","./src/shared/router/router.ts","./src/shared/ui/states.ts"],"version":"5.9.3"}
