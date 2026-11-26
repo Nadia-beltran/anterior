@@ -156,9 +156,9 @@ Ola │ m1 (Fundación/Núcleo) │ m2 (Canal público)     │ m3 (Reprog./Gest
 ---
 
 ### [C-03] `auth-jwt`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` implementado, con verificaciones pendientes. Ver [handoff](knowledge-base/entrega/C-03.md).
 - **Resultado**: `POST /api/auth/login` devuelve tokens válidos; una ruta de staff sin token responde `401` y con rol insuficiente `403`; rate limiting activo.
-- **Scope**: Autenticación del staff con JWT y base de RBAC (3 roles: `RECEPTION`, `DENTIST` dueño)
+- **Scope**: Autenticación del staff con JWT y base de RBAC para `RECEPTION` y `DENTIST`.
   - `POST /api/auth/login` — email + contraseña, hash `bcrypt` (coste 12)
   - `POST /api/auth/refresh` — rotación de refresh token
   - `POST /api/auth/logout` — invalidación del refresh

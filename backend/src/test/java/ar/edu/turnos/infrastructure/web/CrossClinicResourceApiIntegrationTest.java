@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Un turno nunca puede referenciar recursos de otra clínica (review pre-commit C-04). */
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @Import(FixedClockTestConfig.class)
 class CrossClinicResourceApiIntegrationTest extends AbstractIntegrationTest {
 

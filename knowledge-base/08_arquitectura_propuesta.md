@@ -119,8 +119,7 @@ Esta restricción convierte RN-AG-01 y RN-AG-02 en invariantes de base de datos:
 | `DB_URL` | JDBC de PostgreSQL | `jdbc:postgresql://localhost:5432/turnos` | No |
 | `DB_USER` | Usuario de base | `turnos` | No |
 | `DB_PASSWORD` | Contraseña de base | `cambiar-en-local` | **Sí** |
-| `JWT_SECRET` | Clave de firma JWT | 256 bits aleatorios | **Sí** |
-| `JWT_ACCESS_TTL` | Vida del access token | `PT15M` | No |
+| `JWT_SECRET` | Clave de firma JWT | Al menos 32 bytes aleatorios codificados en Base64 | **Sí** |
 | `CORS_ORIGIN` | Origen permitido del frontend | `http://localhost:5173` | No |
 | `MAIL_HOST` / `MAIL_PORT` | Servidor SMTP | `smtp.local` / `1025` | No |
 | `MAIL_USER` / `MAIL_PASSWORD` | Credenciales SMTP | — | **Sí** |
