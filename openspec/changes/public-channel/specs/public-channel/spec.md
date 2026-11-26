@@ -25,7 +25,7 @@ The system SHALL expose `GET /api/public/clinics/{slug}`, `GET /api/public/servi
 - **THEN** (ENTONCES) la respuesta incluye solo los registros activos y nunca credenciales ni datos de staff
 
 ### Requirement: Public availability exposes only free time ranges
-The system SHALL expose the canonical endpoint `GET /api/public/availability?serviceId=&professionalId=&from=&to=` returning only `startAt`/`endAt` ranges where the requested professional and at least one active free chair are available, computed with the same agenda rules as the staff channel.
+The system SHALL expose `GET /api/public/availability?serviceId=&professionalId=&from=&to=` with the same response shape as C-04: `timezone` plus `slots` containing `startAt`, `endAt`, `startLocal` and `endLocal`. It SHALL use the same agenda rules as the staff channel and offer only ranges with the requested professional and at least one active free chair, without patient data.
 
 #### Scenario: Free ranges respect duration, working hours and blocks
 - **GIVEN** (DADO) un profesional con horario lunes a viernes 09:00–18:00, una prestación de 30 minutos y un bloqueo 12:00–13:00
@@ -36,6 +36,11 @@ The system SHALL expose the canonical endpoint `GET /api/public/availability?ser
 - **GIVEN** (DADO) que existen turnos con pacientes en el rango consultado
 - **WHEN** (CUANDO) se consulta disponibilidad pública
 - **THEN** (ENTONCES) la respuesta contiene únicamente rangos horarios, sin nombres, DNI, contactos ni identificadores de turnos ajenos
+
+#### Scenario: Response matches the C-04 availability contract
+- **GIVEN** (DADO) una consulta válida a disponibilidad pública
+- **WHEN** (CUANDO) se consulta disponibilidad
+- **THEN** (ENTONCES) el cuerpo incluye `timezone` de la clínica y `slots` con `startAt`, `endAt`, `startLocal` y `endLocal` en esa zona, sin campos de pacientes ni de turnos ajenos
 
 #### Scenario: Adjacent appointment boundary is available
 - **GIVEN** (DADO) un turno activo de 10:00 a 10:30
@@ -58,12 +63,17 @@ The system SHALL expose the canonical endpoint `GET /api/public/availability?ser
 - **THEN** (ENTONCES) responde `400` con un `ProblemDetail`, sin calcular huecos
 
 ### Requirement: Public booking creates a PUBLIC appointment
-The system SHALL accept `POST /api/public/appointments` and create an appointment with `origin = PUBLIC` and no staff actor, assigning a chair on the server and returning a management code in the response.
+The system SHALL accept `POST /api/public/appointments` and create an appointment with `origin = PUBLIC` and `createdBy = null` without requiring or using a staff identity, assigning a chair on the server and returning a management code in the response. The same agenda rules as the staff channel SHALL apply.
 
 #### Scenario: Happy path booking
 - **GIVEN** (DADO) nombre, DNI, al menos un contacto, prestación, profesional y un horario libre
 - **WHEN** (CUANDO) se envía `POST /api/public/appointments` sin `chairId`
 - **THEN** (ENTONCES) responde `201` con el turno creado, `origin = PUBLIC`, `createdBy = null`, el sillón asignado por el servidor y un código de gestión; no se envía email en el MVP
+
+#### Scenario: Booking needs no staff identity
+- **GIVEN** (DADO) una reserva pública con la clínica resuelta por slug y ninguna credencial de staff
+- **WHEN** (CUANDO) se crea el turno
+- **THEN** (ENTONCES) se persiste con `origin = PUBLIC`, `createdBy = null` y `AuditEvent` sin actor, aplicando las mismas reglas de agenda que el canal de staff
 
 #### Scenario: Requested slot was taken during the flow
 - **GIVEN** (DADO) que otro turno ocupó el horario entre la consulta de disponibilidad y la confirmación
@@ -81,7 +91,12 @@ The system SHALL accept `POST /api/public/appointments` and create an appointmen
 - **THEN** (ENTONCES) responde `422` con un `ProblemDetail` que explica la regla, sin persistir turno ni paciente nuevo
 
 ### Requirement: Conflict responses include bounded alternatives
-The system SHALL include up to 3 next free ranges for the same professional and service in every `409` conflict response, each one with an active free chair.
+The system SHALL translate a professional/chair overlap signalled by C-04 or a concurrency conflict into a public `409` with up to 3 next free ranges for the same professional and service, each with an active free chair. Other business rules SHALL remain `422` and C-04 internal validation SHALL NOT change.
+
+#### Scenario: Overlap is not exposed as 422 in the public channel
+- **GIVEN** (DADO) un solapamiento por profesional o sillón detectado por las reglas de C-04
+- **WHEN** (CUANDO) la API pública confirma la reserva
+- **THEN** (ENTONCES) responde `409` con alternativas, mientras una regla de negocio distinta responde `422`
 
 #### Scenario: Up to three alternatives are offered
 - **GIVEN** (DADO) un conflicto de horario o sillón con al menos 3 horarios libres posteriores del mismo profesional y prestación
@@ -231,9 +246,9 @@ The system SHALL allow unauthenticated access to every `/api/public/**` route an
 - **THEN** (ENTONCES) responde `401`, confirmando que el acceso público se limita a `/api/public/**`
 
 ### Requirement: Public errors use ProblemDetail
-The system SHALL return `application/problem+json` for public error responses `400`, `404`, `409`, `422` and `429`, with messages that do not expose third-party data.
+The system SHALL return `application/problem+json` for public error responses `400`, `404`, `409`, `422` and `429`, with messages that do not expose third-party data. The `409` body SHALL include an `alternatives` list with the same slot shape as C-04 availability.
 
 #### Scenario: Conflict response is structured
 - **GIVEN** (DADO) un conflicto de horario en el canal público
 - **WHEN** (CUANDO) la API responde `409`
-- **THEN** (ENTONCES) el cuerpo usa `application/problem+json`, explica el conflicto y ofrece alternativas sin datos de otros pacientes
+- **THEN** (ENTONCES) el cuerpo usa `application/problem+json` con `code`, explica el conflicto y ofrece `alternatives` con `startAt`, `endAt`, `startLocal` y `endLocal`, sin datos de otros pacientes

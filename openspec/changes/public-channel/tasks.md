@@ -2,7 +2,7 @@
 
 ## 1. Precondiciones y contrato
 
-- [ ] 1.1 Verificar que C-03, C-04, C-05 y C-06 están completos en `CHANGES.md` y que sus casos de uso exponen las firmas esperadas en `design.md`; verificación: los cuatro checkboxes en `[x]` y revisión de las firmas en el código, sin crear lógica de agenda nueva
+- [ ] 1.1 Verificar que C-03 y C-04 están en `main` con las firmas relevadas en `design.md` (`CreateAppointmentService.create`, `CreateAppointmentCommand`, `FindAvailableSlotsService.find`, `AvailabilityResponse`, `AppointmentExceptionHandler`) y que C-05 y C-06 están completos en `CHANGES.md`; verificación: revisión de las firmas en el código y los checkboxes de C-05/C-06 en `[x]`, sin crear lógica de agenda nueva
 - [ ] 1.2 Crear la rama `feature/c07-public-channel` desde `main` actualizado, sin tocar las carpetas de otros changes; verificación: `git branch --show-current` devuelve el nombre esperado y `git status` muestra solo archivos de este change
 
 ## 2. Migración V2 y código de gestión
@@ -15,17 +15,17 @@
 ## 3. Catálogo público y disponibilidad
 
 - [ ] 3.1 Crear los DTOs de catálogo y los endpoints `GET /api/public/clinics/{slug}`, `/services` y `/professionals`; verificación: tests confirman `200` con datos mínimos, `404` para slug inexistente, exclusión de recursos inactivos y ausencia de credenciales de staff
-- [ ] 3.2 Implementar `GET /api/public/availability` reutilizando el cálculo de huecos de C-04 y ofreciendo solo horarios con profesional y algún sillón activo libre; verificación: tests cubren duración por prestación, `WorkingHours`, `ScheduleBlock`, exclusión de `CANCELLED`/`NO_SHOW`, borde abierto, horario sin sillón libre no ofrecido y rango mayor a 31 días → `400` (supuesto a validar en `design.md` §Open Questions)
-- [ ] 3.3 Garantizar que la respuesta de disponibilidad contenga solo `startAt`/`endAt`; verificación: test de contrato JSON falla si aparece `patientId`, nombre, DNI o contacto
+- [ ] 3.2 Implementar `GET /api/public/availability` con la variante pública de `FindAvailableSlotsService` de C-04 (clínica por slug, duración de la prestación, sin identidad de staff) y ofreciendo solo horarios con profesional y algún sillón activo libre; verificación: tests cubren duración por prestación, `WorkingHours`, `ScheduleBlock`, exclusión de `CANCELLED`/`NO_SHOW`, borde abierto, horario sin sillón libre no ofrecido y rango mayor a 31 días → `400` (supuesto a validar en `design.md` §Open Questions)
+- [ ] 3.3 Garantizar que la respuesta de disponibilidad siga el `AvailabilityResponse` de C-04: `timezone` y `slots` con `startAt`, `endAt`, `startLocal` y `endLocal`; verificación: test de contrato JSON valida esos campos y falla si aparece `patientId`, nombre, DNI o contacto
 
 ## 4. Reserva pública
 
 - [ ] 4.1 Definir el DTO de reserva sin `chairId` y validar nombre, DNI y al menos un contacto; verificación: tests de validación cubren sin contacto → `422`, solo teléfono y solo email → aceptados
 - [ ] 4.2 Implementar el upsert de `Patient` por `(clinicId, dni)` sin sobrescribir datos, con relectura ante violación del unique; verificación: tests confirman que un DNI existente se reutiliza siempre sin modificar nombre ni contacto aunque los datos enviados difieran, y que dos reservas concurrentes con el mismo DNI nuevo dan un solo paciente y ningún `500`
 - [ ] 4.3 Implementar la selección en servidor de un sillón activo libre para el intervalo; verificación: test confirma que el sillón asignado se devuelve en la respuesta y que, si no hay sillón activo libre al confirmar (incluido el ocupado entre consulta y confirmación), la reserva responde `409` con alternativas, nunca `422`
-- [ ] 4.4 Integrar la reserva con `CreateAppointmentService` de C-04 usando `origin = PUBLIC` y `createdBy = null`, y devolver el código en claro solo en la respuesta; verificación: test de caso feliz confirma `201`, datos del turno, hash persistido y que no se envía email
-- [ ] 4.5 Mapear conflictos de horario o sillón a `409` con alternativas y reglas de negocio a `422` con `ProblemDetail`; verificación: tests de horario o sillón tomado en el medio y de regla violada confirman el código y el cuerpo, sin persistir el turno rechazado
-- [ ] 4.6 Implementar el cálculo de alternativas para respuestas `409`: hasta 3 próximos horarios libres del mismo profesional y prestación, cada uno con sillón activo libre; verificación: tests confirman 3 alternativas cuando hay al menos 3, 2 cuando solo hay 2, lista vacía cuando no hay ninguna y ninguna con datos de terceros
+- [ ] 4.4 Agregar el punto de entrada público de `CreateAppointmentService` que recibe `clinicId` por slug, no usa `StaffIdentityProvider` y comparte la validación de C-04, fijando `origin = PUBLIC`, `createdBy = null` y `AuditEvent` sin actor; devolver el código en claro solo en la respuesta; verificación: test de caso feliz confirma `201`, `origin = PUBLIC`, `createdBy = null`, las mismas reglas de agenda, hash persistido y que no se envía email
+- [ ] 4.5 Mapear en el controller público `PROFESSIONAL_OVERLAP`/`CHAIR_OVERLAP` y `ConcurrencyConflictException` a `409` con alternativas, dejando el resto de reglas en `422` y sin modificar `AppointmentExceptionHandler` de C-04; verificación: tests de horario o sillón tomado en el medio y de regla violada confirman el código y el cuerpo, sin persistir el turno rechazado
+- [ ] 4.6 Implementar el cálculo de alternativas para respuestas `409` reutilizando el cálculo de huecos de C-04: hasta 3 próximos horarios libres del mismo profesional y prestación, cada uno con sillón activo libre y forma de `AvailabilityResponse.Slot`; verificación: tests confirman 3 alternativas cuando hay al menos 3, 2 cuando solo hay 2, lista vacía cuando no hay ninguna y ninguna con datos de terceros
 
 ## 5. Autogestión con código
 
@@ -38,7 +38,7 @@
 
 - [ ] 6.1 Verificar como precondición que C-03 provee `permitAll` para `/api/public/**` en su `SecurityFilterChain` (C-07 NO edita la cadena ni la zona de seguridad); verificación: tests confirman que una ruta pública sin token responde según su resultado funcional y `GET /api/appointments` sin token responde `401`
 - [ ] 6.2 Agregar el filtro de rate limit por IP para todas las rutas públicas, incluidas las de autogestión; verificación: test confirma `429` con cabecera `Retry-After` y `ProblemDetail` al superar el límite
-- [ ] 6.3 Unificar el manejo de `ProblemDetail` para `400`, `404`, `409`, `422` y `429` sin exponer datos de terceros; verificación: tests de cada código validan `application/problem+json` y mensajes sin DNI, contactos ni códigos ajenos
+- [ ] 6.3 Unificar el manejo de `ProblemDetail` para `400`, `404`, `409`, `422` y `429` sin exponer datos de terceros, con `alternatives` en el `409`; verificación: tests de cada código validan `application/problem+json`, el campo `alternatives` con forma de `AvailabilityResponse.Slot` y mensajes sin DNI, contactos ni códigos ajenos
 - [ ] 6.4 Parametrizar los límites del rate limit con valores por defecto; verificación: el perfil `test` arranca sin configuración adicional y un test lee los valores efectivos
 
 ## 7. Verificación integral
