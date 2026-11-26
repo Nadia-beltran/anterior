@@ -5,12 +5,31 @@ export interface Appointment {
   patientId?: string;
   startAt: string;
   endAt: string;
-  status: 'scheduled' | 'cancelled' | string;
+  status: string;
   reason?: string;
 }
 
-export function groupByProfessional(appointments: Appointment[]): Record<string, Appointment[]> {
-  const groups: Record<string, Appointment[]> = {};
+/** Único punto de normalización de estados del adaptador de agenda. */
+export function normalizeStatus(status: string): string {
+  return status.trim().toUpperCase();
+}
+
+const STATUS_LABELS: Readonly<Record<string, string>> = {
+  SCHEDULED: 'Programado',
+  CONFIRMED: 'Confirmado',
+  IN_PROGRESS: 'En atención',
+  COMPLETED: 'Atendido',
+  CANCELLED: 'Cancelado',
+  NO_SHOW: 'Ausente',
+};
+
+export function statusLabel(status: string): string {
+  const normalized = normalizeStatus(status);
+  return STATUS_LABELS[normalized] ?? normalized;
+}
+
+export function groupByProfessional<T extends Appointment>(appointments: T[]): Record<string, T[]> {
+  const groups: Record<string, T[]> = {};
   for (const a of appointments) {
     (groups[a.professionalId] ??= []).push(a);
   }
@@ -20,9 +39,9 @@ export function groupByProfessional(appointments: Appointment[]): Record<string,
   return groups;
 }
 
-export function filterCancelled(appointments: Appointment[], showCancelled = false): Appointment[] {
+export function filterCancelled<T extends Appointment>(appointments: T[], showCancelled = false): T[] {
   if (showCancelled) return appointments;
-  return appointments.filter((a) => a.status !== 'cancelled');
+  return appointments.filter((a) => normalizeStatus(a.status) !== 'CANCELLED');
 }
 
 export interface CreateFormValues {
@@ -45,12 +64,23 @@ export function validateCreateForm(v: CreateFormValues): string[] {
   return errors;
 }
 
-export interface ProblemAlternative { startAt: string; professionalId?: string; chairId?: string; }
-export interface ConflictResult { message: string; alternatives: ProblemAlternative[]; }
+export interface ConflictResult {
+  /** Motivo recibido en `detail`, con fallback a `title` y a texto genérico. */
+  message: string;
+  /** 422 y 409 permiten ajustar el horario o reintentar manualmente. */
+  retry: boolean;
+  status: number;
+}
 
-export function parseConflict(body: unknown): ConflictResult {
-  const b = (body ?? {}) as Record<string, unknown>;
-  const message = typeof b.detail === 'string' ? b.detail : 'Conflicto de turno';
-  const alts = Array.isArray(b.alternatives) ? (b.alternatives as ProblemAlternative[]) : [];
-  return { message, alternatives: alts };
+export function parseConflict(body: unknown, status = 409): ConflictResult {
+  const b: Record<string, unknown> = typeof body === 'object' && body !== null
+    ? body as Record<string, unknown>
+    : {};
+  const detail = typeof b.detail === 'string' ? b.detail.trim() : '';
+  const title = typeof b.title === 'string' ? b.title.trim() : '';
+  return {
+    message: detail || title || 'Conflicto de turno',
+    retry: status === 422 || status === 409,
+    status,
+  };
 }

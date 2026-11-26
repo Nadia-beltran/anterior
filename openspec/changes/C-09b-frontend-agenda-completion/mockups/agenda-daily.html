@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{brand} — Agenda diaria</title>
+  <link rel="stylesheet" href="agenda-mockups.css">
+  <script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio">
+      <img src="../../../../design-system/assets/logo.svg" alt="Estudio Sonrisa — logo provisional">
+      <span class="brand__name" data-brand-name>Estudio Sonrisa</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <nav class="topnav" aria-label="Navegación principal">
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Turnos</a>
+      <a href="#">Reportes</a>
+    </nav>
+    <span class="user-chip"><span class="user-chip__mark" aria-hidden="true">RC</span>Recepción</span>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menú lateral">
+      <p class="sidebar__label">Operación</p>
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Turnos</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Reportes</a>
+      <p class="sidebar__footer">Vista de demostración · sin backend conectado</p>
+    </aside>
+
+    <main class="container">
+      <div class="page-head">
+        <h1>Agenda del día</h1>
+        <p>Miércoles 26 de noviembre de 2026 · zona de la clínica America/Argentina/Buenos_Aires. Horarios mostrados con <span class="mono">startLocal</span> y <span class="mono">endLocal</span>.</p>
+      </div>
+
+      <div class="demo-note">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5M10 6h.01"></path></svg>
+        <span>Mockup estático con datos ficticios. No consulta endpoints ni muestra información real de pacientes.</span>
+      </div>
+
+      <div class="toolbar" aria-label="Controles de rango y vista">
+        <div class="toolbar__group">
+          <button class="btn btn--secondary" type="button" aria-label="Día anterior">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>
+            Anterior
+          </button>
+          <span class="date-range">mié 26 nov 2026</span>
+          <button class="btn btn--secondary" type="button" aria-label="Día siguiente">
+            Siguiente
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"></path></svg>
+          </button>
+          <button class="btn btn--ghost" type="button">Hoy</button>
+        </div>
+        <div class="toolbar__spacer"></div>
+        <div class="segmented" role="group" aria-label="Vista de agenda">
+          <button type="button" aria-pressed="true">Día</button>
+          <button type="button" aria-pressed="false">Semana</button>
+        </div>
+        <button class="btn btn--primary" type="button">Nuevo turno</button>
+      </div>
+
+      <section class="filters" aria-label="Filtros de agenda">
+        <div class="field">
+          <label for="filtro-profesional">Profesional</label>
+          <select class="select" id="filtro-profesional">
+            <option>Todos los profesionales</option>
+            <option>Dra. Valeria Ferrer · prof-1</option>
+            <option>Dr. Martín Ibarra · prof-2</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filtro-sillon">Sillón</label>
+          <select class="select" id="filtro-sillon">
+            <option>Todos los sillones</option>
+            <option>Sillón 1 · sillon-1</option>
+            <option>Sillón 2 · sillon-2</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="field__label" id="filtro-cancelados-label">Cancelados</span>
+          <div class="filter-actions">
+            <button class="btn btn--secondary" type="button" aria-pressed="true" aria-describedby="filtro-cancelados-hint">Mostrar cancelados: activo</button>
+          </div>
+          <span class="hint" id="filtro-cancelados-hint">Al desactivarlo, los turnos CANCELLED se ocultan.</span>
+        </div>
+        <div class="field">
+          <span class="field__label">Rango enviado</span>
+          <span class="request-hint">GET /api/agenda?from=2026-11-26T03%3A00%3A00Z&amp;to=2026-11-27T02%3A59%3A00Z</span>
+        </div>
+      </section>
+
+      <div class="agenda-layout">
+        <div>
+          <section class="pro-group" aria-labelledby="pro-1">
+            <header class="pro-group__head">
+              <div>
+                <h2 id="pro-1">Dra. Valeria Ferrer</h2>
+                <p>prof-1 · 3 turnos activos · 2 huecos libres</p>
+              </div>
+              <span class="badge badge--confirmed">Confirmado</span>
+            </header>
+
+            <article class="appointment appointment--confirmed">
+              <div>
+                <div class="appointment__time">09:00 – 09:45</div>
+                <div class="appointment__duration">45 min · calculado del turno</div>
+              </div>
+              <div>
+                <p class="appointment__name">Mariana Quiroga</p>
+                <p class="appointment__meta"><span>pac-1</span><span>srv-2 · Limpieza</span><span>Sillón 1 · sillon-1</span></p>
+              </div>
+              <div class="appointment__actions">
+                <span class="badge badge--confirmed">Confirmado</span>
+                <button class="btn btn--secondary" type="button">Reprogramar</button>
+                <button class="btn btn--ghost" type="button">Cancelar</button>
+              </div>
+            </article>
+
+            <article class="appointment appointment--progress">
+              <div>
+                <div class="appointment__time">10:30 – 11:15</div>
+                <div class="appointment__duration">45 min · calculado del turno</div>
+              </div>
+              <div>
+                <p class="appointment__name">Nicolás Barrios</p>
+                <p class="appointment__meta"><span>pac-2</span><span>srv-4 · Obturación</span><span>Sillón 1 · sillon-1</span></p>
+              </div>
+              <div class="appointment__actions">
+                <span class="badge badge--progress">En atención</span>
+                <button class="btn btn--secondary" type="button">Reprogramar</button>
+              </div>
+            </article>
+
+            <div class="free-slot">
+              <div>
+                <div class="free-slot__time">Libre · 11:15 – 12:00</div>
+                <div class="free-slot__meta">45 min informados por <span class="mono">availability</span> · prof-1 · sillon-1</div>
+              </div>
+              <button class="btn btn--secondary" type="button">Elegir horario</button>
+            </div>
+            <div class="free-slot">
+              <div>
+                <div class="free-slot__time">Libre · 14:00 – 14:45</div>
+                <div class="free-slot__meta">45 min informados por <span class="mono">availability</span> · prof-1 · sillon-1</div>
+              </div>
+              <button class="btn btn--secondary" type="button">Elegir horario</button>
+            </div>
+
+            <article class="appointment appointment--completed">
+              <div>
+                <div class="appointment__time">15:00 – 15:30</div>
+                <div class="appointment__duration">30 min · calculado del turno</div>
+              </div>
+              <div>
+                <p class="appointment__name">Elisa Astudillo</p>
+                <p class="appointment__meta"><span>pac-3</span><span>srv-1 · Consulta</span><span>Sillón 2 · sillon-2</span></p>
+              </div>
+              <div class="appointment__actions">
+                <span class="badge badge--completed">Atendido</span>
+                <button class="btn btn--ghost" type="button">Ver detalle</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="pro-group" aria-labelledby="pro-2">
+            <header class="pro-group__head">
+              <div>
+                <h2 id="pro-2">Dr. Martín Ibarra</h2>
+                <p>prof-2 · 2 turnos activos</p>
+              </div>
+              <span class="badge">Programado</span>
+            </header>
+
+            <article class="appointment">
+              <div>
+                <div class="appointment__time">08:30 – 09:00</div>
+                <div class="appointment__duration">30 min · calculado del turno</div>
+              </div>
+              <div>
+                <p class="appointment__name">Bruno Palacios</p>
+                <p class="appointment__meta"><span>pac-4</span><span>srv-3 · Control</span><span>Sillón 2 · sillon-2</span></p>
+              </div>
+              <div class="appointment__actions">
+                <span class="badge">Programado</span>
+                <button class="btn btn--secondary" type="button">Reprogramar</button>
+                <button class="btn btn--ghost" type="button">Cancelar</button>
+              </div>
+            </article>
+
+            <article class="appointment appointment--noshow">
+              <div>
+                <div class="appointment__time">11:30 – 12:15</div>
+                <div class="appointment__duration">45 min · calculado del turno</div>
+              </div>
+              <div>
+                <p class="appointment__name">Camila Ríos</p>
+                <p class="appointment__meta"><span>pac-5</span><span>srv-4 · Obturación</span><span>Sillón 2 · sillon-2</span></p>
+              </div>
+              <div class="appointment__actions">
+                <span class="badge badge--noshow">Ausente</span>
+                <button class="btn btn--ghost" type="button">Ver detalle</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="pro-group pro-group--cancelled" aria-labelledby="pro-cancelados">
+            <header class="pro-group__head">
+              <div>
+                <h2 id="pro-cancelados">Turnos cancelados</h2>
+                <p>Visibles solo porque el filtro "Mostrar cancelados" está activo</p>
+              </div>
+              <span class="badge badge--cancelled">Cancelado</span>
+            </header>
+            <article class="appointment appointment--cancelled">
+              <div>
+                <div class="appointment__time">16:00 – 16:30</div>
+                <div class="appointment__duration">30 min · calculado del turno</div>
+              </div>
+              <div>
+                <p class="appointment__name">Mariana Quiroga</p>
+                <p class="appointment__meta"><span>pac-1</span><span>srv-1 · Consulta</span><span>Sillón 1 · sillon-1</span></p>
+              </div>
+              <div class="appointment__actions"><span class="badge badge--cancelled">Cancelado</span></div>
+            </article>
+          </section>
+        </div>
+
+        <aside class="summary-panel" aria-labelledby="resumen-dia">
+          <h2 id="resumen-dia">Resumen del día</h2>
+          <ul class="summary-list">
+            <li><span>Turnos activos</span><strong>5</strong></li>
+            <li><span>Huecos libres</span><strong>2</strong></li>
+            <li><span>Cancelados visibles</span><strong>1</strong></li>
+            <li><span>Profesionales</span><strong>2</strong></li>
+            <li><span>Sillones</span><strong>2</strong></li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
