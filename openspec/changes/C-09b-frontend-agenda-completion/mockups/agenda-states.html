@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{brand} — Estados de la agenda</title>
+  <link rel="stylesheet" href="agenda-mockups.css">
+  <script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio">
+      <img src="../../../../design-system/assets/logo.svg" alt="Estudio Sonrisa — logo provisional">
+      <span class="brand__name" data-brand-name>Estudio Sonrisa</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <nav class="topnav" aria-label="Navegación principal">
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Turnos</a>
+      <a href="#">Reportes</a>
+    </nav>
+    <span class="user-chip"><span class="user-chip__mark" aria-hidden="true">RC</span>Recepción</span>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menú lateral">
+      <p class="sidebar__label">Operación</p>
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Turnos</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Reportes</a>
+      <p class="sidebar__footer">Vista de demostración · sin backend conectado</p>
+    </aside>
+
+    <main class="container">
+      <div class="page-head">
+        <h1>Estados de la agenda</h1>
+        <p>Carga, vacío y error conservados de la base PR #15, con texto accesible y reintento que mantiene los filtros activos.</p>
+      </div>
+
+      <div class="demo-note">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5M10 6h.01"></path></svg>
+        <span>Mockup estático con datos ficticios. El skeleton respeta el tamaño del layout para evitar saltos al resolverse.</span>
+      </div>
+
+      <section class="state-block" aria-labelledby="estado-carga">
+        <h2 id="estado-carga">Carga en curso</h2>
+        <p>Texto con rol <span class="mono">status</span> más bloques del mismo tamaño que los grupos reales.</p>
+        <div role="status" aria-live="polite">
+          <div class="alert alert--warning"><div><strong>Cargando agenda…</strong>Consultando <span class="mono">GET /api/agenda</span> para mié 26 nov 2026.</div></div>
+          <div class="skeleton" aria-hidden="true">
+            <div class="skeleton__group">
+              <div class="skeleton__line skeleton__line--title"></div>
+              <div class="skeleton__line skeleton__line--mid"></div>
+              <div class="skeleton__line skeleton__line--short"></div>
+            </div>
+            <div class="skeleton__group">
+              <div class="skeleton__line skeleton__line--title"></div>
+              <div class="skeleton__line skeleton__line--mid"></div>
+              <div class="skeleton__line skeleton__line--short"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="state-block" aria-labelledby="estado-vacio">
+        <h2 id="estado-vacio">Sin resultados</h2>
+        <p>La respuesta no trae grupos de profesionales: se muestra el texto exacto y no se renderiza una agenda vacía.</p>
+        <div class="empty">
+          <h3>Sin turnos para el período</h3>
+          <p>No hay turnos cargados para la combinación de filtros elegida. Podés crear uno o probar con otro rango.</p>
+          <div class="chips" aria-label="Filtros activos">
+            <span class="chip">mié 26 nov 2026</span>
+            <span class="chip">prof-1</span>
+            <span class="chip">sillon-1</span>
+            <span class="chip">Cancelados: ocultos</span>
+          </div>
+          <div class="empty__actions" style="margin-top: var(--space-4)">
+            <button class="btn btn--primary" type="button">Crear turno</button>
+            <button class="btn btn--secondary" type="button">Limpiar filtros</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="state-block" aria-labelledby="estado-error">
+        <h2 id="estado-error">Error de consulta</h2>
+        <p>Mensaje con rol <span class="mono">alert</span>, motivo en texto y reintento sobre la misma consulta.</p>
+        <div class="alert alert--danger" role="alert" aria-labelledby="error-consulta-titulo">
+          <div>
+            <strong id="error-consulta-titulo">No se pudo cargar la agenda</strong>
+            <span><span class="mono">detail</span>: "No se pudo consultar la agenda. Revisá la conexión e intentá de nuevo."</span>
+          </div>
+          <div class="alert__actions">
+            <button class="btn btn--secondary" type="button">Reintentar</button>
+            <button class="btn btn--ghost" type="button">Limpiar filtros</button>
+          </div>
+          <div class="chips" aria-label="Filtros que se conservan al reintentar">
+            <span class="chip">mié 26 nov 2026</span>
+            <span class="chip">prof-1</span>
+            <span class="chip">sillon-1</span>
+          </div>
+          <span class="hint">El botón "Reintentar" repite la request con los mismos parámetros.</span>
+        </div>
+      </section>
+
+      <section class="state-block" aria-labelledby="estado-sin-slots">
+        <h2 id="estado-sin-slots">Sin huecos disponibles</h2>
+        <p>Cuando <span class="mono">availability</span> devuelve una lista vacía no se muestran bloques "Libre".</p>
+        <div class="alert alert--warning" role="status">
+          <div>
+            <strong>Sin horarios libres para esta combinación</strong>
+            Probá con otra duración, otro profesional o cambiá el sillón. No se inventan horarios.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

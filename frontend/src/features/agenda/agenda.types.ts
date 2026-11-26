@@ -20,3 +20,16 @@ export interface AgendaResponse {
   timezone: string;
   groups: ProfessionalAgenda[];
 }
+
+/** Espejo del DTO `AvailabilityResponse.Slot` (sin `durationMinutes` en la respuesta). */
+export interface AvailabilitySlot {
+  startAt: string;
+  endAt: string;
+  startLocal: string;
+  endLocal: string;
+}
+
+export interface AvailabilityResponse {
+  timezone: string;
+  slots: AvailabilitySlot[];
+}

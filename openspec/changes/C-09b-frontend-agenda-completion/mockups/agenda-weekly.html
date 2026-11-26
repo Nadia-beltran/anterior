@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{brand} — Agenda semanal</title>
+  <link rel="stylesheet" href="agenda-mockups.css">
+  <script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio">
+      <img src="../../../../design-system/assets/logo.svg" alt="Estudio Sonrisa — logo provisional">
+      <span class="brand__name" data-brand-name>Estudio Sonrisa</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <nav class="topnav" aria-label="Navegación principal">
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Turnos</a>
+      <a href="#">Reportes</a>
+    </nav>
+    <span class="user-chip"><span class="user-chip__mark" aria-hidden="true">RC</span>Recepción</span>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menú lateral">
+      <p class="sidebar__label">Operación</p>
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Turnos</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Reportes</a>
+      <p class="sidebar__footer">Vista de demostración · sin backend conectado</p>
+    </aside>
+
+    <main class="container">
+      <div class="page-head">
+        <h1>Agenda semanal</h1>
+        <p>Lunes 24 a domingo 30 de noviembre de 2026 · siete días de <span class="mono">America/Argentina/Buenos_Aires</span>, con turnos agrupados por profesional dentro de cada día.</p>
+      </div>
+
+      <div class="demo-note">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5M10 6h.01"></path></svg>
+        <span>Mockup estático con datos ficticios. A 390 px las columnas se apilan; a 1440 px se muestran siete columnas.</span>
+      </div>
+
+      <div class="toolbar" aria-label="Controles de rango y vista">
+        <div class="toolbar__group">
+          <button class="btn btn--secondary" type="button" aria-label="Semana anterior">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"></path></svg>
+            Anterior
+          </button>
+          <span class="date-range">lun 24 nov — dom 30 nov 2026</span>
+          <button class="btn btn--secondary" type="button" aria-label="Semana siguiente">
+            Siguiente
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"></path></svg>
+          </button>
+        </div>
+        <div class="toolbar__spacer"></div>
+        <div class="segmented" role="group" aria-label="Vista de agenda">
+          <button type="button" aria-pressed="false">Día</button>
+          <button type="button" aria-pressed="true">Semana</button>
+        </div>
+      </div>
+
+      <section class="filters" aria-label="Filtros de agenda">
+        <div class="field">
+          <label for="sem-profesional">Profesional</label>
+          <select class="select" id="sem-profesional">
+            <option>Todos los profesionales</option>
+            <option>Dra. Valeria Ferrer · prof-1</option>
+            <option>Dr. Martín Ibarra · prof-2</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sem-sillon">Sillón</label>
+          <select class="select" id="sem-sillon">
+            <option>Todos los sillones</option>
+            <option>Sillón 1 · sillon-1</option>
+            <option>Sillón 2 · sillon-2</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="field__label">Rango semanal enviado</span>
+          <span class="request-hint">from=2026-11-24T03:00:00Z · to=2026-12-01T02:59:00Z</span>
+        </div>
+        <div class="field">
+          <span class="field__label">Cancelados</span>
+          <button class="btn btn--secondary" type="button" aria-pressed="false">Mostrar cancelados: inactivo</button>
+          <span class="hint">Los turnos CANCELLED no se renderizan en esta vista.</span>
+        </div>
+      </section>
+
+      <div class="week-grid" aria-label="Turnos de la semana">
+        <section class="day-col" aria-labelledby="dia-lun">
+          <header class="day-col__head"><h2 id="dia-lun">Lun 24 nov</h2><span>3 turnos</span></header>
+          <p class="day-col__pro">Dra. Valeria Ferrer · prof-1</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">09:00 – 09:45 · 45 min</div>
+            <p class="mini-appt__name">Mariana Quiroga</p>
+            <div class="mini-appt__meta">srv-2 · sillon-1</div>
+            <span class="badge badge--confirmed">Confirmado</span>
+          </div>
+          <div class="mini-appt">
+            <div class="mini-appt__time">11:00 – 11:30 · 30 min</div>
+            <p class="mini-appt__name">Bruno Palacios</p>
+            <div class="mini-appt__meta">srv-1 · sillon-2</div>
+            <span class="badge">Programado</span>
+          </div>
+          <p class="day-col__pro">Dr. Martín Ibarra · prof-2</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">15:15 – 16:00 · 45 min</div>
+            <p class="mini-appt__name">Camila Ríos</p>
+            <div class="mini-appt__meta">srv-4 · sillon-2</div>
+            <span class="badge badge--confirmed">Confirmado</span>
+          </div>
+        </section>
+
+        <section class="day-col" aria-labelledby="dia-mar">
+          <header class="day-col__head"><h2 id="dia-mar">Mar 25 nov</h2><span>2 turnos</span></header>
+          <p class="day-col__pro">Dra. Valeria Ferrer · prof-1</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">10:30 – 11:15 · 45 min</div>
+            <p class="mini-appt__name">Elisa Astudillo</p>
+            <div class="mini-appt__meta">srv-4 · sillon-1</div>
+            <span class="badge badge--completed">Atendido</span>
+          </div>
+          <p class="day-col__pro">Dr. Martín Ibarra · prof-2</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">08:30 – 09:00 · 30 min</div>
+            <p class="mini-appt__name">Nicolás Barrios</p>
+            <div class="mini-appt__meta">srv-3 · sillon-2</div>
+            <span class="badge">Programado</span>
+          </div>
+        </section>
+
+        <section class="day-col" aria-labelledby="dia-mie">
+          <header class="day-col__head"><h2 id="dia-mie">Mié 26 nov</h2><span>5 turnos</span></header>
+          <p class="day-col__pro">Dra. Valeria Ferrer · prof-1</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">09:00 – 09:45 · 45 min</div>
+            <p class="mini-appt__name">Mariana Quiroga</p>
+            <div class="mini-appt__meta">srv-2 · sillon-1</div>
+            <span class="badge badge--confirmed">Confirmado</span>
+          </div>
+          <div class="mini-appt">
+            <div class="mini-appt__time">10:30 – 11:15 · 45 min</div>
+            <p class="mini-appt__name">Nicolás Barrios</p>
+            <div class="mini-appt__meta">srv-4 · sillon-1</div>
+            <span class="badge badge--progress">En atención</span>
+          </div>
+          <div class="mini-appt">
+            <div class="mini-appt__time">15:00 – 15:30 · 30 min</div>
+            <p class="mini-appt__name">Elisa Astudillo</p>
+            <div class="mini-appt__meta">srv-1 · sillon-2</div>
+            <span class="badge badge--completed">Atendido</span>
+          </div>
+          <p class="day-col__pro">Dr. Martín Ibarra · prof-2</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">08:30 – 09:00 · 30 min</div>
+            <p class="mini-appt__name">Bruno Palacios</p>
+            <div class="mini-appt__meta">srv-3 · sillon-2</div>
+            <span class="badge">Programado</span>
+          </div>
+          <div class="mini-appt">
+            <div class="mini-appt__time">11:30 – 12:15 · 45 min</div>
+            <p class="mini-appt__name">Camila Ríos</p>
+            <div class="mini-appt__meta">srv-4 · sillon-2</div>
+            <span class="badge badge--noshow">Ausente</span>
+          </div>
+        </section>
+
+        <section class="day-col" aria-labelledby="dia-jue">
+          <header class="day-col__head"><h2 id="dia-jue">Jue 27 nov</h2><span>1 turno</span></header>
+          <p class="day-col__pro">Dra. Valeria Ferrer · prof-1</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">14:00 – 14:45 · 45 min</div>
+            <p class="mini-appt__name">Camila Ríos</p>
+            <div class="mini-appt__meta">srv-2 · sillon-1</div>
+            <span class="badge badge--confirmed">Confirmado</span>
+          </div>
+        </section>
+
+        <section class="day-col" aria-labelledby="dia-vie">
+          <header class="day-col__head"><h2 id="dia-vie">Vie 28 nov</h2><span>0 turnos</span></header>
+          <p class="day-empty">Sin turnos para el período. No se renderiza una agenda vacía.</p>
+        </section>
+
+        <section class="day-col" aria-labelledby="dia-sab">
+          <header class="day-col__head"><h2 id="dia-sab">Sáb 29 nov</h2><span>2 turnos</span></header>
+          <p class="day-col__pro">Dr. Martín Ibarra · prof-2</p>
+          <div class="mini-appt">
+            <div class="mini-appt__time">09:30 – 10:00 · 30 min</div>
+            <p class="mini-appt__name">Elisa Astudillo</p>
+            <div class="mini-appt__meta">srv-1 · sillon-2</div>
+            <span class="badge">Programado</span>
+          </div>
+          <div class="mini-appt">
+            <div class="mini-appt__time">10:00 – 10:45 · 45 min</div>
+            <p class="mini-appt__name">Bruno Palacios</p>
+            <div class="mini-appt__meta">srv-4 · sillon-2</div>
+            <span class="badge badge--confirmed">Confirmado</span>
+          </div>
+        </section>
+
+        <section class="day-col" aria-labelledby="dia-dom">
+          <header class="day-col__head"><h2 id="dia-dom">Dom 30 nov</h2><span>0 turnos</span></header>
+          <p class="day-empty">Sin turnos para el período.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

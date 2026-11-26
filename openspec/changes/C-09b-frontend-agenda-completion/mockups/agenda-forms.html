@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{brand} — Formularios de turno</title>
+  <link rel="stylesheet" href="agenda-mockups.css">
+  <script src="../../../../design-system/brand.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio">
+      <img src="../../../../design-system/assets/logo.svg" alt="Estudio Sonrisa — logo provisional">
+      <span class="brand__name" data-brand-name>Estudio Sonrisa</span>
+    </a>
+    <div class="topbar__spacer"></div>
+    <nav class="topnav" aria-label="Navegación principal">
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Turnos</a>
+      <a href="#">Reportes</a>
+    </nav>
+    <span class="user-chip"><span class="user-chip__mark" aria-hidden="true">RC</span>Recepción</span>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menú lateral">
+      <p class="sidebar__label">Operación</p>
+      <a href="#" aria-current="page">Agenda</a>
+      <a href="#">Turnos</a>
+      <a href="#">Pacientes</a>
+      <a href="#">Reportes</a>
+      <p class="sidebar__footer">Vista de demostración · sin backend conectado</p>
+    </aside>
+
+    <main class="container">
+      <div class="page-head">
+        <h1>Operaciones de turno</h1>
+        <p>Alta, reprogramación y cancelación sobre los contratos existentes. Cada panel muestra el estado de error con el <span class="mono">detail</span> del backend en texto y la posibilidad de ajustar o reintentar.</p>
+      </div>
+
+      <div class="demo-note">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5M10 6h.01"></path></svg>
+        <span>Mockup estático con datos ficticios. No envía requests: los errores son ejemplos de respuesta 422 y 409.</span>
+      </div>
+
+      <div class="forms-grid">
+        <section class="form-panel" aria-labelledby="form-alta">
+          <div class="form-panel__head">
+            <h2 id="form-alta">Nuevo turno</h2>
+            <span class="badge">POST /api/appointments</span>
+          </div>
+
+          <form action="#" class="form-panel__stack">
+            <div class="field">
+              <label for="alta-paciente">Paciente</label>
+              <select class="select" id="alta-paciente">
+                <option>Mariana Quiroga · pac-1</option>
+                <option>Nicolás Barrios · pac-2</option>
+              </select>
+              <span class="hint">Identificador del paciente, sin catálogo de búsqueda en este alcance.</span>
+            </div>
+            <div class="field">
+              <label for="alta-prestacion">Prestación</label>
+              <select class="select" id="alta-prestacion">
+                <option>srv-4 · Obturación</option>
+                <option>srv-2 · Limpieza</option>
+                <option>srv-1 · Consulta</option>
+              </select>
+              <span class="hint">Se envía como <span class="mono">serviceId</span>; no define la duración.</span>
+            </div>
+            <div class="field">
+              <label for="alta-profesional">Profesional</label>
+              <select class="select" id="alta-profesional">
+                <option>Dra. Valeria Ferrer · prof-1</option>
+                <option>Dr. Martín Ibarra · prof-2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="alta-sillon">Sillón</label>
+              <select class="select" id="alta-sillon">
+                <option>Sillón 1 · sillon-1</option>
+                <option>Sillón 2 · sillon-2</option>
+              </select>
+            </div>
+            <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+              <legend class="field__label">Horario disponible</legend>
+              <div class="field">
+                <label class="radio-row" for="alta-slot-1">
+                  <input type="radio" id="alta-slot-1" name="alta-slot" value="2026-11-26T13:30" checked>
+                  <span class="radio-row__text"><strong>10:30 – 11:15</strong><br><span class="slot-card__meta">45 min · slot de availability</span></span>
+                </label>
+                <label class="radio-row" for="alta-slot-2">
+                  <input type="radio" id="alta-slot-2" name="alta-slot" value="2026-11-26T14:15">
+                  <span class="radio-row__text"><strong>11:15 – 12:00</strong><br><span class="slot-card__meta">45 min · slot de availability</span></span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="alta-duracion">Duración</label>
+              <input class="input" id="alta-duracion" type="text" value="45 min" readonly>
+              <span class="hint">Calculada del slot elegido. No es editable ni viene de una prestación.</span>
+            </div>
+
+            <div class="alert alert--danger" role="alert" aria-labelledby="alta-error-titulo">
+              <div>
+                <strong id="alta-error-titulo">No se pudo crear el turno · 422</strong>
+                <span><span class="mono">detail</span>: "No se pudo crear el turno: el horario solicitado no está disponible para el profesional o el sillón elegidos."</span>
+              </div>
+              <div class="alert__actions">
+                <button class="btn btn--secondary" type="button">Ajustar horario</button>
+                <button class="btn btn--ghost" type="button">Reintentar</button>
+              </div>
+              <span class="hint">Los valores del formulario se conservan para reintentar sin recargar.</span>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn--primary" type="submit">Crear turno</button>
+              <button class="btn btn--ghost" type="button">Cerrar</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="form-panel" aria-labelledby="form-repro">
+          <div class="form-panel__head">
+            <h2 id="form-repro">Reprogramar turno</h2>
+            <span class="badge">POST /reschedule</span>
+          </div>
+
+          <form action="#" class="form-panel__stack">
+            <div class="record-summary">
+              <p>Nicolás Barrios · 11:15 – 12:00</p>
+              <span class="mono">turno-2 · prof-1 · sillon-1 · srv-4</span>
+            </div>
+            <div class="field">
+              <label for="repro-inicio">Nuevo inicio</label>
+              <input class="input" id="repro-inicio" type="datetime-local" value="2026-11-26T14:15">
+              <span class="hint">Hora local de la clínica; se convierte a instant ISO-8601 en America/Argentina/Buenos_Aires.</span>
+            </div>
+            <div class="field">
+              <label for="repro-profesional">Profesional</label>
+              <select class="select" id="repro-profesional">
+                <option>Dra. Valeria Ferrer · prof-1</option>
+                <option>Dr. Martín Ibarra · prof-2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="repro-sillon">Sillón</label>
+              <select class="select" id="repro-sillon">
+                <option>Sillón 1 · sillon-1</option>
+                <option>Sillón 2 · sillon-2</option>
+              </select>
+            </div>
+
+            <div class="alert alert--danger" role="alert" aria-labelledby="repro-error-titulo">
+              <div>
+                <strong id="repro-error-titulo">No se pudo reprogramar · 409</strong>
+                <span><span class="mono">detail</span>: "El turno fue modificado por otra sesión. Recargá la agenda y repetí la operación."</span>
+              </div>
+              <div class="alert__actions">
+                <button class="btn btn--secondary" type="button">Recargar y reintentar</button>
+              </div>
+              <span class="hint">No se muestran alternativas: el canal staff no las devuelve.</span>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn--primary" type="submit">Guardar cambios</button>
+              <button class="btn btn--ghost" type="button">Cerrar</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="form-panel" aria-labelledby="form-cancel">
+          <div class="form-panel__head">
+            <h2 id="form-cancel">Cancelar turno</h2>
+            <span class="badge badge--cancelled">POST /cancel</span>
+          </div>
+
+          <form action="#" class="form-panel__stack">
+            <div class="record-summary">
+              <p>Mariana Quiroga · 16:00 – 16:30</p>
+              <span class="mono">turno-7 · prof-1 · sillon-1 · srv-1</span>
+            </div>
+            <div class="field">
+              <label for="cancel-motivo">Motivo de la cancelación</label>
+              <textarea class="input input--error" id="cancel-motivo" aria-invalid="true" aria-describedby="cancel-motivo-error" placeholder="Ej.: Laura Ponce pidió reprogramar por un compromiso familiar."></textarea>
+              <span class="error-text" id="cancel-motivo-error">Escribí el motivo de la cancelación para continuar.</span>
+              <span class="hint">Obligatorio. El texto se envía como <span class="mono">reason</span>.</span>
+            </div>
+
+            <div class="alert alert--danger" role="alert" aria-labelledby="cancel-error-titulo">
+              <div>
+                <strong id="cancel-error-titulo">No se pudo cancelar · 422</strong>
+                <span><span class="mono">detail</span>: "Solo se puede cancelar hasta 24 h antes del turno."</span>
+              </div>
+              <span class="hint">El turno sigue visible y no se envió una segunda solicitud.</span>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn--danger" type="submit">Confirmar cancelación</button>
+              <button class="btn btn--secondary" type="button">Volver</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
