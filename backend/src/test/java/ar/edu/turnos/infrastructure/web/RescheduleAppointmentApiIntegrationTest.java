@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -110,15 +111,22 @@ class RescheduleAppointmentApiIntegrationTest extends AbstractIntegrationTest {
                 "startAt", horario.toString()
         ));
 
-        String respuesta = mockMvc.perform(
-                        post("/api/appointments")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(cuerpo)
-                )
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+        MvcResult resultado = mockMvc.perform(
+                post("/api/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo)
+        ).andReturn();
+
+        int statusReal = resultado.getResponse().getStatus();
+        String respuesta = resultado.getResponse().getContentAsString();
+
+        assertEquals(
+                201,
+                statusReal,
+                "No se pudo crear el turno inicial. " +
+                        "HTTP recibido: " + statusReal +
+                        ". Respuesta del servidor: " + respuesta
+        );
 
         return UUID.fromString(
                 objectMapper.readTree(respuesta).get("id").asText()

@@ -135,18 +135,22 @@ class RescheduleAppointmentConcurrencyApiIntegrationTest
                 "startAt", startAt.toString()
         ));
 
-        String respuesta = mockMvc.perform(
-                        post("/api/appointments")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(cuerpo)
-                )
-                .andExpect(result -> assertEquals(
-                        201,
-                        result.getResponse().getStatus()
-                ))
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+        MvcResult resultado = mockMvc.perform(
+                post("/api/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo)
+        ).andReturn();
+
+        int statusReal = resultado.getResponse().getStatus();
+        String respuesta = resultado.getResponse().getContentAsString();
+
+        assertEquals(
+                201,
+                statusReal,
+                "No se pudo crear el turno inicial. " +
+                        "HTTP recibido: " + statusReal +
+                        ". Respuesta del servidor: " + respuesta
+        );
 
         return UUID.fromString(
                 objectMapper.readTree(respuesta).get("id").asText()
@@ -218,13 +222,21 @@ class RescheduleAppointmentConcurrencyApiIntegrationTest
             assertEquals(
                     1,
                     exitos,
-                    "Una sola reprogramación debe ser exitosa"
+                    "Una sola reprogramación debe ser exitosa. " +
+                            "Respuestas: HTTP " + status1 + " - " +
+                            response1.getContentAsString() +
+                            " | HTTP " + status2 + " - " +
+                            response2.getContentAsString()
             );
 
             assertEquals(
                     1,
                     conflictos,
-                    "La otra reprogramación debe responder 409"
+                    "La otra reprogramación debe responder 409. " +
+                            "Respuestas: HTTP " + status1 + " - " +
+                            response1.getContentAsString() +
+                            " | HTTP " + status2 + " - " +
+                            response2.getContentAsString()
             );
 
             Integer turnosEnDestino = jdbc.queryForObject(
@@ -233,7 +245,7 @@ class RescheduleAppointmentConcurrencyApiIntegrationTest
                     Integer.class,
                     Timestamp.from(DESTINATION),
                     professionalId,
-                     chairId
+                    chairId
             );
 
             assertEquals(
